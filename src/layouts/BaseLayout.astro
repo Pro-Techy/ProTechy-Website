@@ -1,33 +1,45 @@
 ---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/inter';
+import '@fontsource/poppins';
 import '../styles/global.css';
+import { Menu } from '@lucide/astro'
 ---
 
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
+		<link rel="icon" type="image/svg+xml" href="/logo.avif" />
+		<link rel="icon" href="/logo.avif" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
 		<title>ProTechy Technology | Empowering the Next Generation of Tech Leaders</title>
 	</head>
 	<body>
-    <header class="flex items-center justify-between p-2 lg:justify-around">
+    <header class="flex items-center justify-around p-2 lg:justify-around" id="header">
       <!-- Logo -->
       <div>
-        <img src="/logo.avif" alt="ProTechy">
+        <img src="/logo.avif" alt="ProTechy" class="w-26">
+      </div>
+
+      <div class="lg:hidden flex items-center justify-center gap-4">
+        <button id="apply-button" class="rounded-full px-4 py-2 cursor-pointer transition-all duration-300 bg-linear-to-tr from-[#5929C6] to-[#6D3CDE] text-white border border-transparent">
+          Apply Now
+        </button>
+
+        <Menu size={24} />
       </div>
 
       <!-- Navigation -->
-      <nav class="list-none flex gap-4 font-inter text-md text-header-text">
+      <div class="hidden list-none lg:flex gap-4 font-inter text-md text-header-text">
         <li><a href="#">Home</a></li>
         <li><a href="#">About</a></li>
         <li><a href="#">For Student <span class="inline-block transform rotate-90">{'>'}</span></a></li>
         <li><a href="#">Past Events</a></li>
-      </nav>
+      </div>
 
       <!-- Header CTA -->
-      <div id="cta-container" class="flex gap-6 text-lg">
+      <div id="cta-container" class="hidden lg:flex gap-6 text-lg">
         <button id="partner-button" class="rounded-full px-4 py-2 cursor-pointer transition-all duration-300 bg-transparent border border-[#5929C6] text-[#5929C6]">
           Partner With Us
         </button>
@@ -61,7 +73,7 @@ import '../styles/global.css';
         </div>
       </div>
 
-      <div class="flex flex-row gap-8">
+      <div class="flex flex-row gap-8 flex-wrap">
         <div>
           <h3 class="font-poppins text-lg font-bold">For Students</h3>
           <ul class="list-none text-header-text">

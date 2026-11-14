@@ -1,0 +1,104 @@
+---
+---
+
+<section class="bg-primary w-full text-white flex flex-col lg:flex-row">
+  <!-- Left side -->
+  <div class="px-4 py-6 flex flex-col justify-center">
+    <div class="flex flex-col gap-4 text-5xl font-bricolage font-bold">
+      <h1 id="hero-text">Learn Today.</h1>
+      <h1 id='hero-text'>Buid <span class="text-yellow-text">Tomorrow.</span></h1>
+    </div>
+
+    <div class="flex flex-col gap-4 mt-4 font-inter">
+      <p id='hero-text-content'>
+        PROTECHY provides practical, future-ready education and technology solutions for individuals, students, professionals and organizations.
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-4 mt-4 text-lg font-inter">
+      <button class="border-t rounded-full bg-white/10 backdrop-blur-2xl py-2" id="hero-cta-btn">
+        Explore Our Programs ⟶
+      </button>
+
+      <p id="privacy-notice-text" class="text-sm">By proceeding you agree to our <a href="#" class="text-yellow-text underline">Privacy Notice</a>.</p>
+    </div>
+  </div>
+
+  <!-- Right side -->
+  <div class="relative">
+    <img class="absolute rounded-full left-15" src="/hero-elipse.avif" />
+
+    <img src="/hero-image.avif" alt="Hero Image" class="w-full h-full object-cover" id="hero-image" />
+
+    <div class="absolute top-0 right-4 lg:top-6 lg:right-6">
+      <p id="hero-image-text" class="text-xl">
+        Better Skills.<br>Bigger Opportunity
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { SplitText } from 'gsap/SplitText';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(SplitText);
+  gsap.registerPlugin(ScrollTrigger);
+
+  const tl = gsap.timeline();
+
+  tl.from('#header > div', {
+    y: -80,
+    opacity: 0,
+    duration: 0.7,
+    stagger: 0.03
+  });
+
+  const heroSplitText = new SplitText('#hero-text', {
+    type: 'words'
+  });
+
+  tl.from(heroSplitText.words, {
+    y: 40,
+    opacity: 0,
+    stagger: 0.04,
+    duration: 0.5
+  });
+
+  const heroTextContentSplit = new SplitText('#hero-text-content', {
+    type: 'words'
+  });
+
+  tl.from(heroTextContentSplit.words, {
+    y: 20,
+    opacity: 0,
+    stagger: 0.04,
+    duration: 0.5
+  },
+  '-=0.3'
+  );
+
+  tl.from('#hero-cta-btn', {
+    y: 10,
+    opacity: 0,
+    duration: 0.3
+  })
+
+  tl.from('#privacy-notice-text', {
+    y: 10,
+    opacity: 0,
+    duration: 0.3
+  });
+
+  tl.from('#hero-image', {
+    y: 40,
+    opacity: 0,
+    duration: 0.6
+  })
+
+  tl.from('#hero-image-text', {
+    y: 10,
+    opacity: 0,
+    duration: 0.3
+  })
+</script>
