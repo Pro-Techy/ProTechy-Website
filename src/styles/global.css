@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --font-inter: "Inter", sans-serif;
+  --font-poppins: "Poppins", sans-serif;
+
+  --color-primary: #421F93;
+  --color-yellow-text: #FAC23A;
+  --color-header-text: #646669;
+  --color-footer-circle: #E26578;
+}
+
+@layer base{
+  body {
+    @apply font-inter bg-[#F3F3F3]
+  }
+}
+
+.buttons-swapped #partner-button {
+  background-image: linear-gradient(to top right, #5929C6, #6D3CDE);
+  color: white;
+  border-color: transparent;
+}
+
+.buttons-swapped #apply-button {
+  background: transparent;
+  color: #5929C6;
+  border-color: #5929C6;
+}
