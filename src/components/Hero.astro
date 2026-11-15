@@ -26,12 +26,12 @@
 
   <!-- Right side -->
   <div class="relative">
-    <img class="absolute rounded-full left-15" src="/hero-elipse.avif" />
+    <img class="md:absolute md:block rounded-full left-15 hidden" src="/hero-elipse.avif" id="hero-image-elipse" />
 
     <img src="/hero-image.avif" alt="Hero Image" class="w-full h-full object-cover" id="hero-image" />
 
-    <div class="absolute top-0 right-4 lg:top-6 lg:right-6">
-      <p id="hero-image-text" class="text-xl">
+    <div class="absolute top-0 right-0 lg:top-6 lg:right-6">
+      <p id="hero-image-text" class="md:text-xl text-sm">
         Better Skills.<br>Bigger Opportunity
       </p>
     </div>
@@ -101,4 +101,11 @@
     opacity: 0,
     duration: 0.3
   })
+
+  tl.from('#hero-image-elipse', {
+    opacity: 0,
+    duration: 0.3
+  },
+  '-=0.3'
+  )
 </script>
