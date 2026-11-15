@@ -2,16 +2,16 @@
 
 ---
 
-<section class="py-12 px-2" id="about-section">
-  <h2 class="text-center text-2xl text-primary font-poppins font-bold mb-4" >Events</h2>
+<section class="py-12 px-2" id="event-section">
+  <h2 class="text-center text-2xl text-primary font-poppins font-bold mb-4" id="event-header-text">Events</h2>
 
   <div class="flex flex-col lg:flex-row">
     <!-- Right Side -->
     <div class="flex-1">
-      <p class="text-5xl font-bricolage font-bold" >More Than<br>Learning<br><span class="text-yellow-text">IT'S A COMMUNITY</span></p>
-      <img src="/about-line.avif" alt="Yellow line" class="w-74 object-contain" id="event-line" />
+      <p class="text-5xl font-bricolage font-bold" id="event-main-text">More Than<br>Learning<br><span class="text-yellow-text">IT'S A COMMUNITY</span></p>
+      <img src="/about-line.avif" alt="Yellow line" class="w-74 md:w-108 object-contain" id="event-line" />
 
-      <p class="text-header-text mt-8">
+      <p class="text-header-text mt-8" id="event-text">
         Stay in the loop with our upcoming workshops, info sessions, and community events.
       </p>
 
@@ -21,15 +21,91 @@
     </div>
 
     <!-- Left Side -->
-    <div class="border border-[#C7C7C7] bg-[#F2F2F2] rounded-lg px-8 py-4 flex justify-center items-center flex-col mt-4">
-      <div class="relative">
-        <img src="/event-placeholder.avif" alt="Event placeholder">
-        <p class="absolute text-header-text bg-white top-0 right-0 px-4 py-2 rounded-xl text-2xl">0</p>
-      </div>  
+    <div class="flex-1 flex flex-col justify-center">
+      <div id="event-board" class="border border-[#C7C7C7] bg-[#F2F2F2] rounded-lg px-8 py-4 flex justify-center items-center flex-col mt-4">
+        <div class="relative">
+          <img src="/event-placeholder.avif" alt="Event placeholder">
+          <p class="absolute text-header-text bg-white top-0 right-0 md:right-4 px-4 py-2 rounded-xl text-2xl">0</p>
+        </div>
+          <p class="text-header-text text-lg">No Upcoming Events</p>
+          <p class="text-header-text text-md">Check back later for new events.</p>
+      </div>
 
-        <p class="text-header-text text-lg">No Upcoming Events</p>
-        <p class="text-header-text text-md">Check back later for new events.</p>
+      <button class="lg:hidden border-[#5929C6] border text-[#5929C6] rounded-full px-14 py-4 bg-transparent hover:bg-[#5929C6] cursor-pointer hover:text-white transition-all duration-0.3 mt-6" id="sm-event-button">
+        View All Events
+      </button>
     </div>
   </div>
-  
 </section>
+
+<script>
+  import gsap from 'gsap';
+  import { SplitText } from 'gsap/SplitText';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(SplitText);
+  gsap.registerPlugin(ScrollTrigger);
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '#event-section',
+      start: 'top center'
+    }
+  });
+
+  const eventMainText = new SplitText('#event-main-text', {
+    type: 'words'
+  });
+
+  const eventContentText = new SplitText('#event-text', {
+    type: 'words'
+  });
+
+  tl.from('#event-section', {
+    y: 40,
+    opacity: 0,
+    duration: 0.7
+  })
+
+  tl.from('#event-header-text', {
+    y: 20,
+    opacity: 0,
+    duration: 0.3
+  });
+
+  tl.from(eventMainText.words, {
+    y: 40,
+    opacity: 0,
+    stagger: 0.04,
+    duration: 0.4
+  });
+
+  tl.from('#event-line', {
+    opacity: 0,
+    duration: 0.3
+  });
+
+  tl.from(eventContentText.words, {
+    y: 20,
+    opacity: 0,
+    stagger: 0.02,
+    duration: 0.4
+  });
+
+  tl.from('#event-board', {
+    y: 30,
+    opacity: 0,
+    duration: 0.3
+  })
+
+  tl.from('#event-button', {
+    y: 10,
+    opacity: 0,
+    duration: 0.3
+  });
+
+  tl.from('#event-image', {
+    y: 10,
+    opacity: 0,
+    duration: 0.3
+  });
+</script>
