@@ -28,3 +28,15 @@
   color: #5929C6;
   border-color: #5929C6;
 }
+
+button {
+  transition: all 0.1s ease-in-out;
+}
+
+button{
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(0.95);
+}
