@@ -16,7 +16,7 @@ const statements: Leader[] = [
 ];
 ---
 
-<section class="py-12 mt-8">
+<section class="py-12 mt-8" id="leadership-section">
   <h2 class="text-center text-2xl text-primary font-poppins font-bold mb-4">Leadership</h2>
   <p class="text-center text-header-text">Learn about our mission and values from the people who started it all.</p>
 
@@ -69,6 +69,25 @@ const statements: Leader[] = [
 </section>
 
 <script>
+  import gsap from 'gsap';
+  import { SplitText } from 'gsap/SplitText';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(SplitText);
+  gsap.registerPlugin(ScrollTrigger);
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '#leadership-section',
+      start: 'top center'
+    }
+  });
+
+  tl.from('#leadership-section', {
+    y: 40,
+    opacity: 0,
+    duration: 0.7
+  })
+
   function initStatementSlider() {
     const track = document.getElementById('statement-slider') as HTMLElement;
     const prevBtn = document.getElementById('leader-prev-btn');

@@ -3,7 +3,8 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/inter';
 import '@fontsource/poppins';
 import '../styles/global.css';
-import { Menu } from '@lucide/astro'
+import { Menu } from '@lucide/astro';
+import { X } from '@lucide/astro';
 ---
 
 <html lang="en">
@@ -27,8 +28,28 @@ import { Menu } from '@lucide/astro'
           Apply Now
         </button>
 
-        <Menu size={24} />
-      </div>
+        <button id="menu-toggle" class="cursor-pointer focus:outline-none" aria-label="Open Menu">
+          <Menu size={24} class="pointer-events-none" />
+        </button>
+        </div>
+         
+        <!-- Backdrop Overlay -->
+      <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 z-45 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+      <!-- Sidebar Panel -->
+<div id="sidebar-content" class="h-screen w-[75%] bg-white fixed top-0 right-0 z-50 shadow-lg">
+  <button id="close-menu" type="button" class="absolute top-6 right-8 cursor-pointer p-2" aria-label="Close Menu">
+    <X size={32} class="pointer-events-none" />
+  </button>
+  <nav>
+    <ul class="flex flex-col gap-12 p-4 text-3xl pt-16">
+      <li><a href="#">Home</a></li>
+      <li><a href="#">About</a></li>
+      <li><a href="#">For Student <span class="inline-block transform rotate-90">{'>'}</span></a></li>
+      <li><a href="#">Past Events</a></li>
+    </ul>
+  </nav>
+</div>
 
       <!-- Navigation -->
       <div class="hidden list-none lg:flex gap-4 font-inter text-md text-header-text">
@@ -44,7 +65,7 @@ import { Menu } from '@lucide/astro'
           Partner With Us
         </button>
 
-        <button id="apply-button" class="rounded-full px-4 py-2 cursor-pointer transition-all duration-300 bg-linear-to-tr from-[#5929C6] to-[#6D3CDE] text-white border border-transparent">
+        <button id="apply-button-desktop" class="rounded-full px-4 py-2 cursor-pointer transition-all duration-300 bg-linear-to-tr from-[#5929C6] to-[#6D3CDE] text-white border border-transparent">
           Apply Now
         </button>
       </div>
@@ -101,13 +122,23 @@ import { Menu } from '@lucide/astro'
       </div>
      </footer>
 
-    <script>
-      const container = document.getElementById('cta-container');
-      const partnerBtn = document.getElementById('partner-button');
+      <script>
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebarContent = document.getElementById('sidebar-content');
+        const closeMenu = document.getElementById('close-menu');
+        const container = document.getElementById('cta-container');
+        const partnerBtn = document.getElementById('partner-button');
 
-      // Simply toggle the parent wrapper class when hovering the partner button
-      partnerBtn?.addEventListener('mouseenter', () => container?.classList.add('buttons-swapped'));
-      partnerBtn?.addEventListener('mouseleave', () => container?.classList.remove('buttons-swapped'));
-    </script>
+        menuToggle?.addEventListener('click', () => {
+          sidebarContent?.classList.add('open');
+        });
+
+        closeMenu?.addEventListener('click', () => {
+          sidebarContent?.classList.remove('open');
+        });
+
+        partnerBtn?.addEventListener('mouseenter', () => container?.classList.add('buttons-swapped'));
+        partnerBtn?.addEventListener('mouseleave', () => container?.classList.remove('buttons-swapped'));
+      </script>
 	</body>
 </html>

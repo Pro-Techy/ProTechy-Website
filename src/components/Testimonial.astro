@@ -24,7 +24,7 @@ const testimonials: Testimonial[] = [
 ];
 ---
 
-<section class="mt-8">
+<section class="mt-8" id="testimonial-section">
   <h2 class="text-center text-2xl text-primary font-poppins font-bold mb-4">REAL PEOPLE, REAL IMPACT</h2>
   <p class="text-center text-header-text">Discover how our community is leveraging technology to build careers and create change.</p>
 
@@ -69,6 +69,25 @@ const testimonials: Testimonial[] = [
 </section>
 
 <script>
+  import gsap from 'gsap';
+  import { SplitText } from 'gsap/SplitText';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(SplitText);
+  gsap.registerPlugin(ScrollTrigger);
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '#testimonial-section',
+      start: 'top center'
+    }
+  });
+
+  tl.from('#testimonial-section', {
+    y: 40,
+    opacity: 0,
+    duration: 0.7
+  })
+
   function initTestimonialSlider() {
     const track = document.getElementById('testimonial-slider') as HTMLElement;
     const prevBtn = document.getElementById('prev-btn');

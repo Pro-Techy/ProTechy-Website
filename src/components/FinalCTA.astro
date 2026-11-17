@@ -1,21 +1,83 @@
 ---
 ---
 
-<section class="flex bg-primary w-full relative flex-col md:flex-row">
+<section class="flex bg-primary w-full relative flex-col md:flex-row" id="final-cta-section">
   <div class="px-8 py-12 flex-7">
-    <h2 class="text-white text-3xl font-bold">Ready to Start Your Journey?</h2>
-    <p class="text-gray-200 text-lg mt-4">Join 180+ students who are building their future in tech. Applications are open now.</p>
+    <h2 class="text-white text-3xl font-bold" id="final-cta-header">Ready to Start Your Journey?</h2>
+    <p class="text-gray-200 text-lg mt-4" id="final-cta-text">Join 180+ students who are building their future in tech. Applications are open now.</p>
 
-    <button class="border text-white bg-transparent px-6 py-4 rounded-full cursor-pointer mt-8 hover:bg-white hover:border-primary hover:text-primary">Apply Now</button>
+    <button class="border text-white bg-transparent px-6 py-4 rounded-full cursor-pointer mt-8 hover:bg-white hover:border-primary hover:text-primary" id="final-cta-button">Apply Now</button>
   </div>
 
   <div class="flex-3 w-full h-full hidden md:block">
-    <img src="/final-cta-bg.avif" class="absolute bottom-0 -right-22 h-[90%]" alt="">
-    <img src="/final-cta-image.avif" alt="" class="z-10 absolute h-[90%] bottom-0 right-0">
+    <img src="/final-cta-bg.avif" class="absolute bottom-0 -right-22 h-[90%]" alt="Pink background" id="final-cta-bg" fetchpriority="low">
+    <img src="/final-cta-image.avif" alt="Final CTA image" class="z-10 absolute h-[90%] bottom-0 right-0" id="final-cta-image" fetchpriority="low">
   </div>
 
     <div class="pt-38 md:hidden">
-      <img src="/final-cta-image.avif" alt="Final CTA image" class="lg:h-[70%] z-10 absolute bottom-0 md:hidden">
-      <img src="/final-cta-bg.avif"  alt="Pink background" class="absolute bottom-0 z-0 md:hidden">
+      <img src="/final-cta-image.avif" alt="Final CTA image" class="lg:h-[70%] z-10 absolute bottom-0 md:hidden" id="final-cta-image" fetchpriority="low">
+      <img src="/final-cta-bg.avif"  alt="Pink background" class="absolute bottom-0 z-0 md:hidden" id="final-cta-bg" fetchpriority="low">
     </div>
 </section>
+
+<script>
+  import gsap from 'gsap';
+  import { SplitText } from 'gsap/SplitText';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(SplitText);
+  gsap.registerPlugin(ScrollTrigger);
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '#final-cta-section',
+      start: 'top center'
+    }
+  });
+
+  tl.from('#final-cta-section', {
+    y: 40,
+    opacity: 0,
+    duration: 0.7
+  });
+
+  const finalCtaHeaderSplitText = new SplitText('#final-cta-header', {
+    type: 'words'
+  });
+
+  const finalCtaTextSplitText = new SplitText('#final-cta-text', {
+    type: 'words'
+  });
+
+  tl.from(finalCtaHeaderSplitText.words, {
+    y: 20,
+    opacity: 0,
+    stagger: 0.04,
+    duration: 0.4
+  });
+
+  tl.from(finalCtaTextSplitText.words, {
+    y: 20,
+    opacity: 0,
+    stagger: 0.04,
+    duration: 0.4
+  },
+  '-=0.3'
+  );
+
+  tl.from('#final-cta-button', {
+    y: 10,
+    opacity: 0,
+    duration: 0.3
+  });
+
+  tl.from('#final-cta-bg', {
+    opacity: 0,
+    duration: 0.3
+  });
+
+  tl.from('#final-cta-image', {
+    y: 20,
+    opacity: 0,
+    duration: 0.5
+  })
+</script>

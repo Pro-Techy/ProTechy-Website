@@ -74,14 +74,17 @@
     y: 40,
     opacity: 0,
     duration: 0.4
-  });
+  },
+  '-=0.2'
+  );
 
   tl.from(aboutMainText2.words, {
     y: 40,
     opacity: 0,
     stagger: 0.04,
     duration: 0.5
-  });
+  },
+  '-=0.2');
 
   tl.from('#about-line', {
     opacity: 0,
@@ -93,7 +96,7 @@
     opacity: 0,
     stagger: 0.02,
     duration: 0.4
-  });
+  }, '-=0.1');
 
   tl.from('#about-button', {
     y: 10,
