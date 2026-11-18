@@ -6,7 +6,7 @@
   <h2 class="text-center text-2xl text-primary font-poppins font-bold mb-4" id="event-header-text">Events</h2>
 
   <div class="flex flex-col lg:flex-row">
-    <!-- Right Side -->
+    <!-- Left Side -->
     <div class="flex-1">
       <p class="text-5xl font-bricolage font-bold" id="event-main-text">More Than<br>Learning<br><span class="text-yellow-text">IT'S A COMMUNITY</span></p>
       <img src="/about-line.avif" alt="Yellow line" class="w-74 md:w-108 object-contain" id="event-line" />
@@ -20,7 +20,7 @@
       </button>
     </div>
 
-    <!-- Left Side -->
+    <!-- Right Side -->
     <div class="flex-1 flex flex-col justify-center">
       <div id="event-board" class="border border-[#C7C7C7] bg-[#F2F2F2] rounded-lg px-8 py-4 flex justify-center items-center flex-col mt-4">
         <div class="relative">
@@ -100,6 +100,12 @@
   })
 
   tl.from('#event-button', {
+    y: 10,
+    opacity: 1,
+    duration: 0.3
+  });
+
+  tl.from('#sm-event-button', {
     y: 10,
     opacity: 0,
     duration: 0.3

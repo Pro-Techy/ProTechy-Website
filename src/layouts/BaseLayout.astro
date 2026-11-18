@@ -37,19 +37,19 @@ import { X } from '@lucide/astro';
       <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 z-45 opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
       <!-- Sidebar Panel -->
-<div id="sidebar-content" class="h-screen w-[75%] bg-white fixed top-0 right-0 z-50 shadow-lg">
-  <button id="close-menu" type="button" class="absolute top-6 right-8 cursor-pointer p-2" aria-label="Close Menu">
-    <X size={32} class="pointer-events-none" />
-  </button>
-  <nav>
-    <ul class="flex flex-col gap-12 p-4 text-3xl pt-16">
-      <li><a href="#">Home</a></li>
-      <li><a href="#">About</a></li>
-      <li><a href="#">For Student <span class="inline-block transform rotate-90">{'>'}</span></a></li>
-      <li><a href="#">Past Events</a></li>
-    </ul>
-  </nav>
-</div>
+      <div id="sidebar-content" class="h-screen w-[75%] bg-white/20 backdrop-blur-xl fixed top-0 right-0 z-50 shadow-lg">
+        <button id="close-menu" type="button" class="absolute top-2 right-4 cursor-pointer p-2" aria-label="Close Menu">
+          <X size={32} class="pointer-events-none" />
+        </button>
+        <nav>
+          <ul class="flex flex-col gap-12 p-4 text-3xl pt-16">
+            <li><a href="#">Home</a></li>
+            <li><a href="#">About</a></li>
+            <li><a href="#">For Student <span class="inline-block transform rotate-90">{'>'}</span></a></li>
+            <li><a href="#">Past Events</a></li>
+          </ul>
+        </nav>
+      </div>
 
       <!-- Navigation -->
       <div class="hidden list-none lg:flex gap-4 font-inter text-md text-header-text">
