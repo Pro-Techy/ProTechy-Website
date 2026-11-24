@@ -5,6 +5,8 @@ import '@fontsource/poppins';
 import '../styles/global.css';
 import { Menu } from '@lucide/astro';
 import { X } from '@lucide/astro';
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <html lang="en">
@@ -12,7 +14,9 @@ import { X } from '@lucide/astro';
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/logo.avif" />
 		<link rel="icon" href="/logo.avif" />
+    <link rel="canonical" href={canonicalURL} />
 		<meta name="viewport" content="width=device-width" />
+    <meta name="description" content="Empowering the next generation of tech leaders through accessible, high quality computer science education.One or two sentences on what ProTechy does and who it's for." />
 		<meta name="generator" content={Astro.generator} />
 		<title>ProTechy Technology | Empowering the Next Generation of Tech Leaders</title>
 	</head>
