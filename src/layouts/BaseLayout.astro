@@ -141,7 +141,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
           sidebarContent?.classList.remove('open');
         });
 
-        partnerBtn?.addEventListener('mouseenter', () => container?.classList.add('buttons-swapped'));
+        partnerBtn?.addEventListener('mouseenter', () => {
+          container?.classList.add('buttons-swapped')
+        });
         partnerBtn?.addEventListener('mouseleave', () => container?.classList.remove('buttons-swapped'));
       </script>
 	</body>
