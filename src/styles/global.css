@@ -78,8 +78,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .dna-panel{max-width:760px;margin:0 auto;padding:24px;box-shadow:0 12px 40px #6d3cde24;border-radius:20px}
 .dna-panel .row{margin:0}
 .dna-panel #assessment{padding:0;border:0;box-shadow:none}
-.dna-panel #assessment .outline{text-align:left;justify-content:flex-start;border-radius:14px;border-color:var(--ln);color:var(--ink);width:100%;max-width:560px}
-.dna-panel #assessment .outline:hover{border-color:#6d3cde;background:#f6f2ff}
 .event-row{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-top:1px solid var(--ln);font-size:14px}
 .event-row time{min-width:92px;color:var(--p);font-weight:600}
 .testimonial cite{font-weight:600;color:var(--p);font-style:normal;margin-top:auto}
@@ -204,3 +202,59 @@ progress::-moz-progress-bar{background:var(--y);border-radius:99px}
 .art-finkids{background:linear-gradient(135deg,#5929c6,#9a7bff)}
 .art-finkids:before{background-image:url('/finkids-art.svg');background-size:cover;background-position:center}
 .art-techkids:before{content:"";background-image:url('/techkids-art.svg');background-size:cover;background-position:center;opacity:1}
+
+/* Adaptive Career DNA */
+.dna-assessment{display:grid;gap:16px;min-width:0}
+.dna-progress-line{display:flex;justify-content:space-between;gap:10px;color:var(--p);font-size:12px;font-weight:600}
+.dna-question{font-size:clamp(23px,3vw,30px)!important;color:var(--p);line-height:1.22}
+.dna-question:focus{outline:none}
+.dna-profile-pill{width:fit-content;background:#ede6fc;color:var(--p);padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600}
+.dna-options{display:grid;gap:9px}
+.dna-options-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dna-option{display:flex;align-items:center;gap:11px;text-align:left;min-width:0;min-height:62px;padding:13px 14px;border:1px solid var(--ln);border-radius:13px;background:white;color:var(--ink);font:inherit;transition:border-color .18s,background .18s}
+.dna-option:not(:disabled):hover,.dna-option[aria-pressed=true]{border-color:#6d3cde;background:#f4efff}
+.dna-option[aria-pressed=true]{box-shadow:0 0 0 1px #6d3cde}
+.dna-option-copy{flex:1;min-width:0;line-height:1.35}
+.dna-option-copy strong{display:block;font-size:14px;font-weight:600}
+.dna-option-copy small{display:block;font-size:12px;color:var(--g);margin-top:4px}
+.dna-option-icon{font-size:23px;flex:none}
+.dna-check{flex:none;margin-left:auto;border:1px solid #c7bed9;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:white}
+.dna-option[aria-pressed=true] .dna-check{background:var(--grad);border-color:transparent}
+.dna-navigation{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dna-navigation>.pill{margin-left:auto}
+.dna-reassurance{font-size:12px!important;text-align:center;color:var(--g)!important}
+.dna-profile-summary,.dna-skill-list{display:flex;flex-wrap:wrap;gap:6px}
+.dna-profile-summary span,.dna-skill-list span{background:#f0ebfa;color:var(--p);border-radius:16px;padding:5px 10px;font-size:12px;line-height:1.35}
+.dna-interest-summary,.dna-roadmap,.dna-alternatives{display:grid;gap:10px}
+.dna-family-row{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--ln);padding:8px 0;font-size:14px}
+.dna-family-row span:last-child{font-size:12px;color:var(--g);flex:none}
+.dna-result-card{display:grid;gap:12px;border:1px solid #ded6ed;padding:17px;border-radius:15px;background:white}
+.dna-role-top{display:flex;gap:10px;align-items:center}
+.dna-role-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:#ede6fc;font-size:24px}
+.dna-kicker{font-size:11px!important;color:var(--p)!important;font-weight:600;text-transform:uppercase;letter-spacing:.055em;margin-bottom:4px}
+.dna-role-top h3{font-size:21px}
+.dna-evidence{display:grid;gap:5px;background:#f6f3fc;padding:11px;border-radius:10px;color:var(--p)}
+.dna-evidence p,.dna-result-card p{font-size:14px}
+.dna-roadmap{padding:18px;background:#f7f3ff;border-radius:14px;border:1px solid #d8c9f0}
+.dna-roadmap ol,.dna-ai-report ol,.dna-ai-report ul{padding-left:22px;margin:0;list-style:revert}
+.dna-roadmap li,.dna-ai-report li{padding:5px 0;font-size:14px}
+.dna-directory,.dna-directory-list{display:grid;gap:10px}
+.dna-directory{padding-top:10px;border-top:1px solid var(--ln)}
+.dna-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dna-search label{font-size:12px;font-weight:600;color:var(--p)}
+.dna-search input,.dna-search select{margin-top:4px;font-size:14px}
+.dna-directory-item{border:1px solid var(--ln);border-radius:12px;background:white;min-width:0}
+.dna-directory-item summary{cursor:pointer;padding:12px;font-weight:600;color:var(--p);font-size:14px}
+.dna-directory-item summary span{display:block;margin:4px 0 0 15px;font-weight:400;color:var(--g);font-size:12px}
+.dna-directory-item .dna-result-card{margin:0 8px 8px;border:0;background:#faf9fd}
+.dna-ai{display:grid;gap:12px;background:#f3edff;border:1px solid #d2c2ef;border-radius:16px;padding:18px;min-width:0}
+.dna-ai-heading{display:flex;align-items:center;gap:10px}
+.dna-ai-heading>span{display:grid;place-items:center;width:42px;height:42px;flex:none;font-size:22px;background:var(--grad);color:white;border-radius:12px}
+.dna-ai-heading p{font-size:13px}
+.dna-consent{display:flex;align-items:flex-start;gap:10px;font-size:13px}
+.dna-consent input{width:18px;height:18px;accent-color:#6d3cde;flex:none;margin-top:2px}
+.dna-ai-report{display:grid;gap:10px}
+.dna-ai-insight{border-radius:12px;padding:12px;background:#fff}
+.dna-ai-insight p{font-size:14px;margin-top:5px}
+.dna-ai-report h4{color:var(--p);font-size:15px}
+@media(max-width:550px){.dna-options-grid,.dna-search{grid-template-columns:1fr}.dna-option{padding:11px}.dna-progress-line{font-size:11px}.dna-family-row{font-size:13px}.dna-family-row span:last-child{font-size:11px}.dna-ai,.dna-result-card{padding:13px}.dna-navigation>.pill{margin-left:0}}

@@ -1,12 +1,13 @@
 ---
 import Chat from "./Chat";
+import CareerAssessment from "./CareerAssessment";
 ---
 <div class="dna-panel panel">
   <div class="tabs">
     <button class="pill" aria-pressed="true" data-mode="assessment">Career DNA test</button>
     <button class="pill" aria-pressed="false" data-mode="mentor">Chat with a mentor</button>
   </div>
-  <article id="assessment" class="panel" aria-live="polite"></article>
+  <div id="assessment"><CareerAssessment client:load /></div>
   <div id="mentor" hidden><Chat client:load /></div>
   <div class="dna-quest">
     <div><h3>Career Quest</h3><p>Try a role through practical challenges, not just a description.</p></div>
@@ -14,80 +15,9 @@ import Chat from "./Chat";
   </div>
 </div>
 <script>
-  import { questions, traits, matches } from "../data/careers";
   const modes = document.querySelectorAll<HTMLButtonElement>("[data-mode]");
-  function mode(tab: HTMLButtonElement) {
-    modes.forEach(item=>{
-      item.setAttribute("aria-pressed", String(item===tab));
-      document.getElementById(item.dataset.mode!)!.hidden=item!==tab;
-    });
-  }
-  modes.forEach(tab=>tab.onclick=()=>mode(tab));
-  const box = document.querySelector<HTMLElement>("#assessment")!;
-  const scores = traits.map(() => 0);
-  function line<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, parent: HTMLElement = box) {
-    const element = document.createElement(tag);
-    element.textContent = text;
-    parent.append(element);
-    return element;
-  }
-  function progress(value: number, max: number, label: string, parent: HTMLElement = box) {
-    const bar = line("progress", "", parent);
-    bar.max = max; bar.value = value;
-    bar.setAttribute("aria-label", label);
-    return bar;
-  }
-  const description: Record<string,string> = {
-    "Operations Manager":"Coordinate work and improve how teams deliver.",
-    "UI/UX Designer":"Design thoughtful experiences that solve people's problems.",
-    "Data Analyst":"Find insights in numbers and evidence.",
-    "Software Engineer":"Build reliable software and solve technical challenges.",
-    "User Researcher":"Understand people and turn their needs into useful insights.",
-    "Product Manager":"Guide an idea from a problem to a useful product.",
-    "Creative Director":"Shape a creative vision and lead design decisions.",
-    "Technical Lead":"Combine engineering with guiding a team.",
-    "Frontend Developer":"Bring digital interfaces to life.",
-  };
-  function show(step: number) {
-    box.replaceChildren();
-    if (step === questions.length) {
-      line("h2","Your Career DNA");
-      traits.forEach((trait,i)=>{
-        const row=line("div",""); row.className="trait-row";
-        line("span",trait,row); progress(scores[i],questions.length,trait+" score",row);
-        line("strong",scores[i]+"/"+questions.length,row);
-      });
-      line("h2", "Your top three careers");
-      matches(scores).forEach((result,i) => {
-        const card=line("div","");card.className="result-card";
-        line("h3",(i+1)+". "+result.name,card);
-        const score=line("strong",result.match+"% match",card);score.className="result-score";
-        line("p",description[result.name]||"Explore this career to learn more.",card);
-        const links=line("div","",card);links.className="actions";
-        const programme=line("a","See programmes →",links);
-        programme.className="outline small";programme.href=/Operations|Research|Creative Director|Technical Lead/.test(result.name)?"/upskills":"/upgrade";
-        if (/Product Manager|UI\/UX Designer|Software Engineer/.test(result.name)) {
-          const quest=line("a","Try it in Career Quest",links);
-          quest.className="pill small";
-          quest.href="/quest?role="+encodeURIComponent(result.name==="Product Manager"?"pm":result.name==="UI/UX Designer"?"ux":"se");
-        }
-      });
-      line("p","These scores reflect your answers, not a professional career aptitude diagnosis. Use them as ideas to explore.");
-      const actions=line("div","");actions.className="actions";
-      const reset=line("button","Retake test",actions);reset.className="outline";
-      reset.onclick=()=>{scores.fill(0);show(0)};
-      const mentor=line("button","Chat with a mentor",actions);mentor.className="gold";mentor.onclick=()=>mode(modes[1]);
-      return;
-    }
-    progress(step,questions.length,"Assessment progress");
-    const [prompt, ...answers] = questions[step];
-    line("p","Question "+(step+1)+" of "+questions.length).className="muted";
-    line("h2",prompt);
-    answers.forEach((answer,i)=>{
-      const button=line("button",answer);
-      button.className="outline";
-      button.onclick=()=>{scores[i]++;show(step+1)};
-    });
-  }
-  show(0);
+  modes.forEach(tab=>tab.onclick=()=>modes.forEach(item=>{
+    item.setAttribute("aria-pressed",String(item===tab));
+    document.getElementById(item.dataset.mode!)!.hidden=item!==tab;
+  }));
 </script>
