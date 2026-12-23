@@ -48,12 +48,24 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .hero-grid{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:24px;padding-top:35px;min-height:390px}
 .hero-copy{padding-bottom:30px}
 .hero h1{font-size:clamp(39px,5.1vw,64px);line-height:1.04;text-wrap:balance;letter-spacing:-.035em;text-shadow:0 0 35px #ffffff31}
-.hero h1 span,.page-band h1 span{color:var(--y)}
+.hero h1 .headline-highlight,.page-band h1 .headline-highlight{color:var(--y)}
 .hero-copy p{margin:17px 0 22px;max-width:48ch;color:#fbf7ff}
 .hero-image{position:relative;display:flex;align-self:end;isolation:isolate;justify-content:center;align-items:end;min-width:0}
 .hero-image:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#9a7bff,transparent 70%);z-index:-1}
 .hero-image img{width:100%;max-height:430px;object-fit:contain;filter:drop-shadow(0 0 28px #fac23a60)}
-.hero-image span{position:absolute;right:4px;top:8px;text-align:right;font-size:14px;line-height:1.45}
+.hero-floating-caption{position:absolute;right:4px;top:12px;text-align:right;font-size:14px;line-height:1.45;z-index:2}
+/* The original ProTechy motion: individual headline words rise in sequence,
+   while the hero artwork and its message float continuously. CSS-only so
+   prebuilt/static previews have the same effect as a deployed source build. */
+.headline-word{display:inline-block;max-width:100%}
+@media(prefers-reduced-motion:no-preference){
+  .headline-word{animation:protechy-word-rise .6s ease both;animation-delay:calc(150ms + var(--word-index,0)*70ms)}
+  .hero-image img{animation:protechy-float 6s ease-in-out infinite}
+  .hero-floating-caption{animation:protechy-float-caption 5s ease-in-out infinite}
+}
+@keyframes protechy-word-rise{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+@keyframes protechy-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes protechy-float-caption{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 .section{padding:34px 0}
 .eyebrow{font:700 20px/1.35 var(--font-poppins);color:var(--p);text-align:center;margin-bottom:7px}
 .section-title{font-size:clamp(29px,4.8vw,46px);text-align:center;letter-spacing:-.025em}
