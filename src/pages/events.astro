@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { past, upcoming } from "../data/events";
+---
+
+<BaseLayout>
+  <section class="wrap">
+    <h1>Events</h1>
+    {[upcoming, past].map(
+      (list) =>
+        list.length > 0 && (
+          <section>
+            <h2>{list === past ? "Past" : "Upcoming"} events</h2>
+            <div class="tiles">
+              {list.map((e) => (
+                <article class="panel">
+                  <time>{e.date}</time>
+                  <h3>{e.title}</h3>
+                  <p>{e.summary}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        ),
+    )}
+  </section>
+</BaseLayout>

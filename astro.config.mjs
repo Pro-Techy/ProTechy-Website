@@ -1,4 +1,5 @@
 // @ts-check
+import react from '@astrojs/react';
 import { defineConfig } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
@@ -11,5 +12,5 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
   site: 'https://protechy-seven.vercel.app/',
-  integrations: [sitemap()]
+  integrations: [sitemap(), react()]
 });

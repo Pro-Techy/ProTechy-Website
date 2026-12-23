@@ -1,0 +1,127 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { divisions, programmes, pricing, money } from "../data/programmes";
+import Shop from "../components/Shop";
+export function getStaticPaths() {
+  return divisions.map((division) => ({
+    params: { division: division.slug },
+    props: { division },
+  }));
+}
+const { division: d } = Astro.props;
+---
+
+<BaseLayout>
+  <section class="wrap">
+    <a href="/programmes">← All programmes</a>
+    <header class="banner">
+      <h1>
+        {d.name} {d.max && <span aria-hidden="true">👧🏾 👦🏿</span>}
+      </h1>
+      <p>{d.intro}</p>
+    </header>
+    {d.slug === "consult" ? (
+      <article class="panel">
+        <h2>Request a quote</h2>
+        <p>Tell us about your team, goals, timeline and budget.</p>
+        <a
+          class="pill"
+          href="mailto:protechyx@gmail.com?subject=Consult%20quote%20request&body=Team%3A%0AGoals%3A%0ATimeline%3A%0ABudget%3A"
+        >
+          Request a quote by email
+        </a>
+      </article>
+    ) : (
+      <>
+        <div class="row">
+          <button class="pill" aria-pressed="true" data-tab="false">
+            Individual courses
+          </button>
+          <button class="pill" aria-pressed="false" data-tab="true">
+            Packages
+          </button>
+          {d.max && (
+            <select id="age" aria-label="Filter by age">
+              <option value="">All ages</option>
+              {Array.from({ length: d.max - 6 }, (_, i) => (
+                <option value={7 + i}>Age {7 + i}</option>
+              ))}
+            </select>
+          )}
+        </div>
+        <div class="tiles">
+          {programmes
+            .filter((p) => p.slug === d.slug)
+            .map((p) => (
+              <article
+                class="panel"
+                hidden={p.bundle}
+                data-bundle={String(p.bundle)}
+                data-min={p.min}
+                data-max={p.max}
+              >
+                {p.min > 0 && (
+                  <strong>
+                    Ages {p.min}–{p.max}
+                  </strong>
+                )}
+                <h3>{p.title}</h3>
+                <p>{p.description}</p>
+                {!p.bundle && (
+                  <select aria-label={"Class format for " + p.title}>
+                    <option value="1">Group class</option>
+                    <option value={pricing.privateMultiplier}>
+                      One-on-one (+60%)
+                    </option>
+                  </select>
+                )}
+                <strong data-price={p.price}>{money(p.price)}</strong>
+                <div class="row">
+                  <button class="pill" data-add={p.title}>
+                    Add to cart
+                  </button>
+                  <button class="outline" data-offer={p.title}>
+                    Negotiate
+                  </button>
+                </div>
+              </article>
+            ))}
+        </div>
+        <Shop client:load page="division" />
+      </>
+    )}
+  </section>
+</BaseLayout>
+<script>
+  import { money } from "../data/programmes";
+  const age = document.querySelector<HTMLSelectElement>("#age");
+  const tabs = document.querySelectorAll<HTMLButtonElement>("[data-tab]");
+  function filter(bundle: string) {
+    tabs.forEach((t) =>
+      t.setAttribute("aria-pressed", String(t.dataset.tab === bundle)),
+    );
+    document.querySelectorAll<HTMLElement>("[data-bundle]").forEach((card) => {
+      const a = Number(age?.value);
+      card.hidden =
+        card.dataset.bundle !== bundle ||
+        (!!a && (a < Number(card.dataset.min) || a > Number(card.dataset.max)));
+    });
+  }
+  tabs.forEach((t) => (t.onclick = () => filter(t.dataset.tab!)));
+  if (age)
+    age.onchange = () =>
+      filter(
+        document.querySelector<HTMLElement>("[data-tab][aria-pressed=true]")!
+          .dataset.tab!,
+      );
+  document.querySelectorAll<HTMLSelectElement>("[data-bundle] select").forEach(
+    (select) =>
+      (select.onchange = () => {
+        const label =
+          select.parentElement!.querySelector<HTMLElement>("[data-price]")!;
+        label.textContent = money(
+          Math.round(Number(label.dataset.price) * Number(select.value)),
+        );
+      }),
+  );
+</script>

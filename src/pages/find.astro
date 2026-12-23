@@ -1,0 +1,79 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Chat from "../components/Chat";
+---
+
+<BaseLayout>
+  <section class="wrap">
+    <header class="banner">
+      <h1>Career DNA</h1>
+      <p>Six choices to discover where your interests fit.</p>
+    </header>
+    <div class="row">
+      <button class="pill" aria-pressed="true" data-mode="assessment">
+        Assessment
+      </button>
+      <button class="pill" aria-pressed="false" data-mode="mentor">
+        One-on-one mentor chat
+      </button>
+      <a href="/quest">Try Career Quest →</a>
+    </div>
+    <article id="assessment" class="panel" aria-live="polite"></article>
+    <div id="mentor" hidden>
+      <Chat client:load />
+    </div>
+  </section>
+</BaseLayout>
+<script>
+  import { questions, traits, matches } from "../data/careers";
+  const modes = document.querySelectorAll<HTMLButtonElement>("[data-mode]");
+  modes.forEach(
+    (tab) =>
+      (tab.onclick = () =>
+        modes.forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === tab));
+          document.getElementById(item.dataset.mode!)!.hidden = item !== tab;
+        })),
+  );
+  const box = document.querySelector<HTMLElement>("#assessment")!;
+  const scores = traits.map(() => 0);
+  function line(tag: string, text: string) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    box.append(element);
+    return element;
+  }
+  function show(step: number) {
+    box.replaceChildren();
+    if (step === questions.length) {
+      line("h2", "Your top three careers");
+      matches(scores).forEach((result) =>
+        line("h3", result.name + " · " + result.match + "% match"),
+      );
+      line("p", traits.map((t, i) => t + " " + scores[i]).join(" · "));
+      line(
+        "p",
+        "Matches count your choices for each career’s main interest, plus three quarters of the points for its second interest. Use these as ideas to explore.",
+      );
+      const reset = line("button", "Start again");
+      reset.className = "pill";
+      reset.onclick = () => {
+        scores.fill(0);
+        show(0);
+      };
+      return;
+    }
+    const [prompt, ...answers] = questions[step];
+    line("strong", "Question " + (step + 1) + " of " + questions.length);
+    line("h2", prompt);
+    answers.forEach((answer, i) => {
+      const button = line("button", answer);
+      button.className = "outline";
+      button.onclick = () => {
+        scores[i]++;
+        show(step + 1);
+      };
+    });
+  }
+  show(0);
+</script>

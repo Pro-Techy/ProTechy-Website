@@ -1,113 +1,46 @@
 ---
-interface Course {
-  title: string;
-  description: string;
-  duration: number;
-  commitment: string;
-  cost: number;
-  programFocus: string[];
-}
-
-const courses: Course[] = [
-  {
-    title: 'FINKIDS',
-    description: 'FinKids is a financial education programme designed to help children build a healthy relationship with money from an early age. Through fun, practical and engaging learning experiences, children discover how money works, how to save, make smart spending decisions and develop habits that can shape their financial future.',
-    duration: 8,
-    commitment: '10-15hrs',
-    cost: 27,
-    programFocus: [
-      'Write real code, ship real work',
-      "Get feedback from people who've done it",
-      'Build a live project in your portfolio',
-      'Designed for complete beginners'
-    ]
-  },
-  {
-    title: 'FINKIDS',
-    description: 'FinKids is a financial education programme designed to help children build a healthy relationship with money from an early age. Through fun, practical and engaging learning experiences, children discover how money works, how to save, make smart spending decisions and develop habits that can shape their financial future.',
-    duration: 8,
-    commitment: '10-15hrs',
-    cost: 27,
-    programFocus: [
-      'Write real code, ship real work',
-      "Get feedback from people who've done it",
-      'Build a live project in your portfolio',
-      'Designed for complete beginners'
-    ]
-  },
-  {
-    title: 'FINKIDS',
-    description: 'FinKids is a financial education programme designed to help children build a healthy relationship with money from an early age. Through fun, practical and engaging learning experiences, children discover how money works, how to save, make smart spending decisions and develop habits that can shape their financial future.',
-    duration: 8,
-    commitment: '10-15hrs',
-    cost: 27,
-    programFocus: [
-      'Write real code, ship real work',
-      "Get feedback from people who've done it",
-      'Build a live project in your portfolio',
-      'Designed for complete beginners'
-    ]
-  },
-  {
-    title: 'FINKIDS',
-    description: 'FinKids is a financial education programme designed to help children build a healthy relationship with money from an early age. Through fun, practical and engaging learning experiences, children discover how money works, how to save, make smart spending decisions and develop habits that can shape their financial future.',
-    duration: 8,
-    commitment: '10-15hrs',
-    cost: 27,
-    programFocus: [
-      'Write real code, ship real work',
-      "Get feedback from people who've done it",
-      'Build a live project in your portfolio',
-      'Designed for complete beginners'
-    ]
-  }
-]
+import { divisions, programmes, money } from "../../data/programmes";
 ---
 
-<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mt-18 px-4 gap-4">
-  {
-    courses.map((course) =>
-      (
-        <div class="border rounded-2xl pt-2 px-4">
-          <div class="flex flex-col justify-center items-center">
-            <h1 class="font-bold font-bricolage text-2xl">{course.title}</h1>
-            <p class="text-sm font-inter">{course.description}</p>
-          </div>    
-
-          <div class="flex gap-4 border border-gray-500 border-x-0 my-2 text-sm mt-4 flex-1 justify-around">
-            <p>
-              Duration: {course.duration}
+<section class="wrap">
+  <div class="row">
+    <h2>Choose a division</h2>
+    <select id="division" aria-label="Filter by division">
+      <option value="">All divisions</option>
+      {divisions.map((d) => (
+        <option value={d.slug}>{d.name}</option>
+      ))}
+    </select>
+  </div>
+  <div class="tiles">
+    {divisions.map((d) => (
+      <article class="panel" data-division={d.slug}>
+        <h3>
+          {d.name} {d.max && <span aria-hidden="true">👧🏾 👦🏿</span>}
+        </h3>
+        <p>{d.intro}</p>
+        {programmes
+          .filter((p) => p.slug === d.slug)
+          .map((p) => (
+            <p class="line">
+              {p.title} · {money(p.price)}
             </p>
-            <p>
-              Commitment: {course.commitment}
-            </p>
-            <p>
-              Cost: {course.cost}
-            </p>
-          </div>
-
-          <div class="mt-4">
-            <h2 class="font-bold">Program Focus</h2>
-            <ul class="list-disc pl-5 text-sm">
-              {
-                course.programFocus.map((point) => (
-                  <li>{point}</li>
-                ))
-              }
-            </ul>
-          </div>
-
-          <div class="flex gap-4 py-6">
-            <button id="apply-button-desktop" class="flex-2 rounded-lg px-2 py-1 cursor-pointer transition-all duration-300 bg-linear-to-tr from-[#5929C6] to-[#6D3CDE] text-white border border-transparent">
-              Apply Now
-            </button>
-
-            <button id="partner-button" class="flex-1 rounded-2xl px-4 py-2 cursor-pointer transition-all duration-300 bg-transparent border border-[#5929C6] text-[#5929C6]">
-              Learn more
-            </button>
-          </div>
-        </div>
-      )
-    )
-  }
+          ))}
+        <a class="pill" href={"/" + d.slug}>
+          {d.slug === "consult" ? "Request a quote" : "Explore " + d.name} →
+        </a>
+      </article>
+    ))}
+  </div>
 </section>
+<script>
+  const filter = document.querySelector<HTMLSelectElement>("#division")!;
+  filter.onchange = () =>
+    document
+      .querySelectorAll<HTMLElement>("[data-division]")
+      .forEach(
+        (card) =>
+          (card.hidden =
+            !!filter.value && filter.value !== card.dataset.division),
+      );
+</script>

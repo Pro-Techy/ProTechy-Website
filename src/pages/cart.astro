@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Shop from "../components/Shop";
+---
+
+<BaseLayout>
+  <section class="wrap">
+    <h1>Cart</h1>
+    <Shop page="cart" client:load />
+  </section>
+</BaseLayout>
