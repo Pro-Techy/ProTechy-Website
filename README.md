@@ -76,3 +76,36 @@ The AI function sends only controlled answer labels, profile categories and appr
 A static deployment ZIP can be uploaded to Vercel Drop for a quick UI preview. Its local results work without a key; the AI option needs the server function and environment variables above.
 
 Tests: `node --test tests/*.test.mjs`. The API test uses a mocked provider response; no live API requests or costs are generated. A real provider call and actual Vercel deployment must be verified after configuring the API key.
+
+### Save Career DNA responses, Google accounts and automatic emails
+
+The site now supports real Google sign-in through Supabase Auth (server-side PKCE), separate from the existing demo-only shopping cart. Learners can complete the assessment anonymously. Adult learners can sign in at the result screen or at `/account`, explicitly consent to saving their assessment, and request an email to their Google-verified address. A completed adult assessment is kept in tab session storage during the sign-in round trip and cleared when returning. No Google account access token is exposed to client JavaScript; this version uses a short-lived HTTP-only session cookie and asks the user to sign in again on expiry instead of refreshing sessions. School learner assessments remain local; age is self-declared.
+
+The saved report includes all selected answers (question and answer labels), career recommendations and a learning roadmap. Optional consented AI analysis is generated server-side and included in the saved report and email when available. If AI is unavailable the answer-based report remains useful. If an email fails, the database record remains accessible. Email status "accepted" means the provider accepted the request, **not** that it reached the recipient's inbox. Identical assessments by the same account are deduplicated; the original save and email choice is retained. A new submission after deleting a record is subject to the daily quota. This version deliberately does not automatically retry email failures; inspect the provider logs if a report remains pending or failed.
+
+#### First-time configuration
+
+1. Create a [Supabase project](https://supabase.com/dashboard), then run `supabase/career-dna.sql` exactly once from its SQL Editor. It creates two access-restricted tables and the server-only submission RPC. RLS is enabled and direct anonymous/authenticated access is removed. Never expose the service-role key.
+2. In [Google Cloud Console](https://console.cloud.google.com/) configure Google's OAuth consent screen (app identity, support email, required test users if applicable) and create a **Web application** OAuth client. Follow the official [Supabase Google provider guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google). Add the callback shown by Supabase, normally `https://<your-project-ref>.supabase.co/auth/v1/callback`, as a Google authorized redirect URI. Copy the Google client ID and secret into **Supabase Authentication → Sign In / Providers → Google** and enable it.
+3. In Supabase Authentication → URL Configuration, set the Site URL to the exact HTTPS Vercel deployment origin (e.g. `https://your-protechy-project.vercel.app`) or your final custom domain and allow exactly `https://YOUR-SITE/api/career-account?action=callback` as a redirect URL. Use a separate configuration for a stable preview domain; this app rejects unexpected origins. Google testing-mode accounts must be allowed by Google's consent screen.
+4. Create a [Resend](https://resend.com) project, verify the domain you want ProTechy email sent from (add the DNS records Resend supplies), and create a sending API key. You need a verified sender to email arbitrary real recipients.
+5. In Vercel → project → Settings → Environment Variables, add the following variables for the appropriate environment. Do not commit them or add a public/client prefix.
+
+| Variable | Value |
+| --- | --- |
+| `CAREER_DNA_SITE_ORIGIN` | Exact HTTPS website origin, without a path |
+| `SUPABASE_URL` | Supabase project HTTPS URL |
+| `SUPABASE_ANON_KEY` | Supabase publishable key or legacy anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase legacy service_role key (server only) |
+| `CAREER_DNA_ADMIN_EMAILS` | Comma-separated verified Google emails authorised to see all assessments |
+| `RESEND_API_KEY` | Server-only email sending key |
+| `CAREER_DNA_FROM_EMAIL` | Sender on verified domain, e.g. ProTechy <career@your-domain.example> |
+| `OPENAI_API_KEY` | Optional, server-only API key |
+| `CAREER_DNA_AI_ENABLED` | Set true only after AI configuration and protection |
+
+6. Set Vercel Firewall rate limits for the public AI and account endpoints (especially POST /api/career-account), provider usage alerts, and a sensible retention policy. The database has an atomic five-new-assessments-per-account-per-UTC-day quota independent of record deletion, but this is not a distributed IP or service-level abuse limit. Use a dedicated Supabase project and provider keys for this feature. Review the privacy text, handling of children, consent, retention, team access and data deletion with the actual production process before accepting real responses; exports contain personal data and should not be shared publicly.
+7. Deploy the **source project**, not the static preview ZIP. Visit `/account`, sign in with a verified Google address, complete an adult assessment, consent, save and request email. Verify actual delivery, data in Supabase, and that `/career-admin` is accessible only to an allowlisted team account. Test a different non-admin account, no-consent flow, an AI-disabled flow, errors, deletion and sign out. Configure production Google OAuth publishing/verification as required.
+
+The ProTechy team can visit `/career-admin` after signing in with an allowlisted Google account. The dashboard shows latest responses in pages of 25, expandable individual answers and reports, email status, separate permission for relevant programme follow-up, page search/filter and CSV export of the current filtered page. Regular users can only access and delete their own reports on `/account`; the server enforces ownership and admin permissions, not merely the UI. No automated promotional emails are sent.
+
+All third-party integrations are disabled until configured. The static preview is usable for career exploration and shows that accounts and email are not configured. Automated tests use simulated provider responses; deployed Google OAuth, the SQL migration, real email delivery and live AI must still be tested with the actual provider accounts.

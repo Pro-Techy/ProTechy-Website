@@ -1,12 +1,16 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageBand from "../components/PageBand.astro";
+import CareerAccount from "../components/CareerAccount";
 import Shop from "../components/Shop";
 ---
-
 <BaseLayout>
-  <PageBand title="Account" description="Access a demo profile and your saved cart on this device." />
-  <section class="wrap">
-    <Shop page="account" client:load />
+  <PageBand title="My account" description="Sign in with Google to access your personalised Career DNA reports." />
+  <section class="wrap career-account-wrap">
+    <CareerAccount client:load />
+    <details class="career-record">
+      <summary><strong>Demo shopping cart</strong></summary>
+      <div class="career-record-body"><p class="muted">The sample shopping system is separate from your Google account. It is local to this device and no real payment is taken.</p><Shop page="account" client:load /></div>
+    </details>
   </section>
 </BaseLayout>

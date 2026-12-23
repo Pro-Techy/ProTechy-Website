@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from "react";
-import {analyse, families, goals, learningPlan, nextQuestion, questionPlan, roleCount, roles, stages, experience, timeOptions, validAnswer, type Answer, type Role} from "../data/careers";
+import {SaveCareerReport, draftKey} from "./CareerAccount";
+import {analyse, validateAnswers, families, goals, learningPlan, nextQuestion, questionPlan, roleCount, roles, stages, experience, timeOptions, validAnswer, type Answer, type Role} from "../data/careers";
 
 type AiResult = {summary:string; strengths:string[]; roleInsights:{roleId:string;reason:string;nextStep:string}[]; roadmap:{title:string;action:string}[]; reflection:string};
 function programmeLink(role:Role,school:boolean){
@@ -95,6 +96,16 @@ export default function CareerAssessment(){
   const [showDirectory,setShowDirectory]=useState(false);
   const heading=useRef<HTMLHeadingElement>(null);
   const previousLength=useRef(0);
+  useEffect(()=>{
+    // Only restore the draft created for the Google sign-in round trip, then clear it.
+    const params=new URLSearchParams(window.location.search);
+    if(!params.has("auth"))return;
+    try{const draft=sessionStorage.getItem(draftKey);sessionStorage.removeItem(draftKey);const valid=draft&&validateAnswers(JSON.parse(draft));if(valid&&analyse(valid).stage!=="school")setAnswers(valid)}catch{}
+    if(params.get("auth")==="failed")setAuthError(true);
+    params.delete("auth");
+    window.history.replaceState(null,"",window.location.pathname+(params.size?"?"+params.toString():"")+window.location.hash);
+  },[]);
+  const [authError,setAuthError]=useState(false);
   const q=nextQuestion(answers);
   const total=questionPlan(answers).length;
   const stage=answers[0]?.choices[0];
@@ -114,7 +125,7 @@ export default function CareerAssessment(){
     setSelection(answers[answers.length-1].choices);
     setAnswers(old=>old.slice(0,-1));setShowDirectory(false);
   }
-  function restart(){setAnswers([]);setSelection([]);setShowDirectory(false)}
+  function restart(){setAuthError(false);setAnswers([]);setSelection([]);setShowDirectory(false)}
   if(q){
     const isDiscovery=q.id==="interests"||q.id==="outcomes";
     // The denominator becomes exact after broad discovery determines which follow-ups appear.
@@ -159,6 +170,8 @@ export default function CareerAssessment(){
     {!!result.families.length&&<div className="dna-interest-summary">
       <h3>Your areas of interest</h3>{result.families.map(f=><div key={f.id} className="dna-family-row"><span>{f.icon} {f.name}</span><span>{f.score===5?"Selected twice":"Selected once"}</span></div>)}
     </div>}
+    {authError&&<p className="career-error" role="alert">Google sign-in could not be completed. Your answers are restored; you can try again.</p>}
+    <SaveCareerReport key={JSON.stringify(answers)} answers={answers} school={school}/>
     <AIAnalysis answers={answers} school={school}/>
     {!!result.recommendations.length&&<><h3>Specific careers worth exploring</h3>
     {result.recommendations.map((m,i)=><RoleCard key={m.role.id} role={m.role} school={school} task={m.task?questionPlan(answers).find(q=>q.id==="task:"+m.role.family)?.options.find(o=>o.id===m.role.id)?.label:undefined} project={m.project} rank={i+1}/>)}</>}
