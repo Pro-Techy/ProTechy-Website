@@ -1,0 +1,39 @@
+---
+import { money, pricing, type Programme } from '../data/programmes';
+interface Props { programme: Programme; hidden?: boolean; showDivision?: boolean }
+const {programme:p, hidden = false, showDivision = false} = Astro.props;
+const icons: Record<string, string> = {finkids:'💰', techkids:'💻', upskills:'📚', build:'🧰', upgrade:'⚡'};
+const divisionNames: Record<string,string> = {finkids:'Finkids', techkids:'Tech Kids', upskills:'Upskills', build:'Build', upgrade:'Upgrade'};
+---
+<article class:list={['course-card', {'package-card':p.bundle}]} hidden={hidden} data-bundle={String(p.bundle)} data-division={p.slug} data-min={p.min} data-max={p.max}>
+  <div class:list={['course-art', 'art-'+p.slug]} aria-hidden="true"><span>{icons[p.slug]}</span></div>
+  <div class="course-heading">
+    {showDivision && <a href={'/'+p.slug} class="course-division">{divisionNames[p.slug]}</a>}
+    <h3>{p.title}</h3>
+    {(p.bundle || p.min > 0) && <span class="tag">{p.bundle ? 'Package' : 'Course'}{p.min ? ' · Ages '+p.min+'–'+p.max : ''}</span>}
+    {!p.bundle && <p>{p.description}</p>}
+  </div>
+  <div class="course-stats">
+    <span>{p.bundle ? 'Billing' : 'Duration'}: {p.duration}</span>
+    <strong data-price={p.price}>{money(p.price)}</strong>
+  </div>
+  {p.bundle && <div class="package-details"><h4>Package includes</h4><ul>{p.description.split(';').map(s => <li>{s.trim()}</li>)}</ul></div>}
+  <label class="learning-mode">Learning mode
+    <select aria-label={'Learning mode for '+p.title} data-learning-mode>
+      <option value="1">Group class</option><option value={pricing.privateMultiplier}>One-on-one mentorship (+60%)</option>
+    </select>
+  </label>
+  <div class="course-actions">
+    <button class="pill" data-add={p.id}>Add to cart</button>
+    <button class="outline" data-offer={p.id}>Negotiate price</button>
+  </div>
+</article>
+<script>
+  import {money} from '../data/programmes';
+  document.querySelectorAll<HTMLSelectElement>('[data-learning-mode]').forEach(select => {
+    select.addEventListener('change', () => {
+      const price = select.closest('article')?.querySelector<HTMLElement>('[data-price]');
+      if (price) price.textContent = money(Math.round(Number(price.dataset.price) * Number(select.value)));
+    });
+  });
+</script>

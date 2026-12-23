@@ -1,0 +1,11 @@
+---
+interface Props { title: string; description: string; }
+const { title, description } = Astro.props;
+const quote = 'mailto:protechyx@gmail.com?subject='+encodeURIComponent('Consult quote: '+title)+'&body='+encodeURIComponent('Organisation:\nGoals:\nTimeline:\nBudget:');
+---
+<article class="course-card" data-division="consult">
+  <div class="course-art art-consult" aria-hidden="true"><span>🤝</span></div>
+  <div class="course-heading"><h3>{title}</h3><p>{description}</p></div>
+  <div class="course-stats"><strong>Custom quote</strong></div>
+  <div class="course-actions"><a class="pill" href={quote}>Request a quote</a></div>
+</article>

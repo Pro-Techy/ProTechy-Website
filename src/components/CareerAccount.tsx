@@ -1,0 +1,104 @@
+import {useEffect,useState} from "react";
+import type {Answer} from "../data/careers";
+import type {CareerReport} from "../../server/career-report";
+const api="/api/career-account";
+type Account={id:string;email:string;name:string;admin:boolean};
+type Session={enabled:boolean;emailEnabled:boolean;aiEnabled:boolean;account:Account|null};
+type Record={id:string;email:string;name:string;stage:string;report:CareerReport;ai_requested:boolean;email_status:"not_requested"|"pending"|"accepted"|"failed";followup_allowed:boolean;created_at:string};
+const unavailable:Session={enabled:false,emailEnabled:false,aiEnabled:false,account:null};
+export const draftKey="protechy-career-dna-oauth-draft";
+async function call(query:string,body?:unknown){
+  const r=await fetch(api+"?"+query,{credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json",...(body===undefined?{}:{"Content-Type":"application/json"})},...(body===undefined?{}:{method:"POST",body:JSON.stringify(body)})});
+  if(!r.headers.get("content-type")?.includes("application/json"))throw Error("This feature is not configured in the static preview.");
+  const data=await r.json();
+  if(!r.ok)throw Error(data.error||"Request failed. Please try again.");
+  return data;
+}
+function useAccount(){
+  const [session,setSession]=useState<Session|null>(null);
+  useEffect(()=>{let active=true;call("action=session").then(data=>{if(active)setSession(data)}).catch(()=>{if(active)setSession(unavailable)});return()=>{active=false}},[]);
+  return session;
+}
+const date=(s:string)=>new Date(s).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+const delivery=(s:Record["email_status"])=>({accepted:"Submitted to email provider",pending:"Email processing or status unknown",failed:"Email could not be sent",not_requested:"Email not requested"}[s]||"Unknown");
+function GoogleButton({onClick}:{onClick:()=>void}){
+  return <button className="google-signin" onClick={onClick} type="button"><span className="google-g" aria-hidden="true">G</span>Continue with Google</button>
+}
+function signIn(next:string){window.location.assign(api+"?action=login&next="+encodeURIComponent(next))}
+function ErrorMessage({error}:{error:string}){return error?<p className="career-error" role="alert">{error}</p>:null}
+function ReportContent({report,transcript=false}:{report:CareerReport;transcript?:boolean}){
+  return <div className="saved-report">
+    <p>{Object.values(report.profile).join(" · ")}</p>
+    <h4>Areas of interest</h4><p>{report.interests.join(", ")||"Still exploring"}</p>
+    <h4>Career paths worth exploring</h4>
+    {report.matches.length?report.matches.map(m=><div className="dna-evidence" key={m.id}><strong>{m.name}</strong><p>{m.description}</p><p>{m.reason}</p><p>Skills: {m.skills.join(", ")}</p><p>Try: {m.project}</p></div>):<p>Try several small projects before deciding.</p>}
+    <h4>Your starter plan</h4><p>{report.roadmap.pace}</p><ol>{report.roadmap.steps.map((s,i)=><li key={i}>{s}</li>)}</ol>
+    {report.ai&&<><h4>AI career coach</h4><p>{report.ai.summary}</p><ul>{report.ai.strengths.map((s,i)=><li key={i}>{s}</li>)}</ul>{report.ai.roleInsights.map(item=><div className="dna-evidence" key={item.roleId}><strong>{report.matches.find(m=>m.id===item.roleId)?.name}</strong><p>{item.reason}</p><p>{item.nextStep}</p></div>)}<ol>{report.ai.roadmap.map((s,i)=><li key={i}><strong>{s.title}: </strong>{s.action}</li>)}</ol><p>{report.ai.reflection}</p></>}
+    {transcript&&<><h4>Assessment responses</h4><dl>{report.transcript.map((q,i)=><div key={i}><dt>{q.question}</dt><dd>{q.answers.join("; ")}</dd></div>)}</dl></>}
+    <p className="muted">These recommendations are exploratory career guidance, not a prediction of aptitude or employment.</p>
+  </div>
+}
+export function SaveCareerReport({answers,school}:{answers:Answer[];school:boolean}){
+  const session=useAccount();
+  const [saveConsent,setSaveConsent]=useState(false),[emailConsent,setEmailConsent]=useState(true),[aiConsent,setAIConsent]=useState(false),[followupConsent,setFollowupConsent]=useState(false);
+  const [record,setRecord]=useState<Record|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[duplicate,setDuplicate]=useState(false);
+  function login(){try{sessionStorage.setItem(draftKey,JSON.stringify(answers));signIn("/find")}catch{setError("This browser cannot preserve your assessment during sign-in. Enable session storage and try again.")}}
+  async function save(){
+    if(!session?.account||!saveConsent||busy)return;
+    setBusy(true);setError("");
+    try{const data=await call("action=save",{answers,adult:true,saveConsent:true,emailConsent:session.emailEnabled&&emailConsent,aiConsent:session.aiEnabled&&aiConsent,followupConsent});setRecord(data.record);setDuplicate(data.duplicate)}
+    catch(e){setError(e instanceof Error?e.message:"Unable to save your report.")}
+    finally{setBusy(false)}
+  }
+  return <section className="career-save">
+    <div className="dna-ai-heading"><span aria-hidden="true">✉</span><div><h3>Keep your Career DNA report</h3><p>Save your answers, return to your results and receive a personalised email.</p></div></div>
+    {school?<p className="muted">School learner assessment results stay in this browser. You can read your recommendations below without signing in.</p>:
+     session===null?<p role="status">Checking account availability…</p>:
+     !session.enabled?<p className="muted">Google sign-in and report email are not connected in this preview. You can still complete the full assessment and view your results.</p>:
+     record?<><div className="career-success" role="status"><strong>{duplicate?"This assessment is already saved":"Your report is saved"}</strong><p>{delivery(record.email_status)}{record.email_status==="accepted"?" to "+record.email:"."}</p>{record.ai_requested&&!record.report.ai&&<p>AI was unavailable; your answer-based report was saved instead.</p>}{duplicate&&<p>The original report and delivery choice are retained to avoid duplicate submissions.</p>}</div>{record.email_status==="failed"&&<p className="muted">Visit your account to read the report online. Contact ProTechy support if you need help with delivery.</p>}<a className="outline" href="/account">View my saved reports →</a>{record.report.ai&&<details className="dna-directory-item"><summary>Read your saved personalised AI report</summary><ReportContent report={record.report}/></details>}</>:
+      !session.account?<><p>Use your verified Google email. Your answers remain on this device until you explicitly choose to save them.</p><GoogleButton onClick={login}/></>:
+      <><div className="career-signed"><strong>{session.account.name||"Google account"}</strong><span>{session.account.email}</span><a href="/account">Manage account</a></div>
+        <label className="dna-consent"><input type="checkbox" checked={saveConsent} onChange={e=>setSaveConsent(e.target.checked)} disabled={busy}/><span>I am 18 or older and agree to let ProTechy store this assessment and report with my Google account. <a href="/privacy" target="_blank" rel="noreferrer">Privacy notice</a></span></label>
+        {session.emailEnabled?<label className="dna-consent"><input type="checkbox" checked={emailConsent} onChange={e=>setEmailConsent(e.target.checked)} disabled={busy}/><span>Email the report and my answers to my verified Google address.</span></label>:<p className="muted">Email is not configured yet; you can still save and access your report online.</p>}
+        {session.aiEnabled&&<label className="dna-consent"><input type="checkbox" checked={aiConsent} onChange={e=>setAIConsent(e.target.checked)} disabled={busy}/><span>Include personalised AI guidance in my saved report. Only my selected answers and career suggestions are sent to OpenAI.</span></label>}
+        <label className="dna-consent"><input type="checkbox" checked={followupConsent} onChange={e=>setFollowupConsent(e.target.checked)} disabled={busy}/><span>Optional: ProTechy may contact me about training programmes related to my assessment.</span></label>
+        <button type="button" className="pill" disabled={!saveConsent||busy} onClick={save}>{busy?"Preparing your report…":emailConsent&&session.emailEnabled?"Save & email my report":"Save my report"}</button>
+        {busy&&<p role="status">Your report may take a moment to prepare. Please keep this page open.</p>}
+      </>}
+    <ErrorMessage error={error}/>
+  </section>
+}
+function AccountHeader({session,admin=false}:{session:Session|null;admin?:boolean}){
+  const [adult,setAdult]=useState(false),[error,setError]=useState("");
+  useEffect(()=>{if(new URLSearchParams(location.search).get("auth")==="failed")setError("Google sign-in could not be completed. Please try again.")},[]);
+  async function logout(){try{await call("action=logout",{});sessionStorage.removeItem(draftKey);window.location.assign("/account")}catch(e){setError(e instanceof Error?e.message:"Sign out failed.")}}
+  return <article className="panel career-account-panel">
+    <h2>{admin?"Team access":"Your ProTechy account"}</h2>
+    {!session?<p role="status">Checking account…</p>:!session.enabled?<p>Google sign-in is unavailable in this preview. Configure the account backend to enable real accounts.</p>:!session.account?<><p>{admin?"Sign in with your approved ProTechy admin Google account.":"Sign in with Google to access your saved Career DNA reports."}</p><label className="dna-consent"><input type="checkbox" checked={adult} onChange={e=>setAdult(e.target.checked)}/><span>I am 18 or older.</span></label><div className={!adult?"career-google-disabled":undefined}><button className="google-signin" disabled={!adult} onClick={()=>signIn(admin?"/career-admin":"/account")}><span className="google-g" aria-hidden="true">G</span>Continue with Google</button></div></>:<>
+      <div className="career-signed"><strong>{session.account.name||"Google account"}</strong><span>{session.account.email}</span></div><div className="actions">{session.account.admin&&!admin&&<a className="pill" href="/career-admin">Career DNA responses</a>}<button className="outline" onClick={logout}>Sign out</button></div>
+    </>}
+    <ErrorMessage error={error}/>
+  </article>
+}
+function recordsCsv(records:Record[]){
+  const cell=(v:unknown)=>{let s=String(v??"");if(/^\s*[=+\-@\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  return [["Submitted","Name","Email","Stage","Experience","Goal","Time","Career fields","Recommended roles","Email status","Follow-up permission","Answers","Report"],...records.map(r=>[r.created_at,r.name,r.email,r.report.profile.stage,r.report.profile.experience,r.report.profile.goal,r.report.profile.time,r.report.interests.join("; "),r.report.matches.map(m=>m.name).join("; "),r.email_status,r.followup_allowed?"Yes":"No",JSON.stringify(r.report.transcript),JSON.stringify(r.report)])].map(row=>row.map(cell).join(",")).join("\r\n");
+}
+function RecordList({admin}:{admin:boolean}){
+  const [rows,setRows]=useState<Record[]>([]),[offset,setOffset]=useState(0),[more,setMore]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(""),[search,setSearch]=useState(""),[followupOnly,setFollowupOnly]=useState(false),[reload,setReload]=useState(0);
+  useEffect(()=>{let active=true;setLoading(true);setError("");setRows([]);call("action="+(admin?"admin":"mine")+"&offset="+offset).then(data=>{if(active){setRows(data.records);setMore(data.more)}}).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[admin,offset,reload]);
+  const filtered=rows.filter(r=>(!followupOnly||r.followup_allowed)&&[r.name,r.email,r.report.profile.stage,r.report.interests.join(" "),r.report.matches.map(m=>m.name).join(" ")].join(" ").toLowerCase().includes(search.toLowerCase()));
+  async function remove(id:string){if(!window.confirm("Delete this saved assessment? Emails already sent cannot be recalled."))return;try{await call("action=delete",{id});setOffset(0);setReload(v=>v+1)}catch(e){setError(e instanceof Error?e.message:"Could not delete report.")}}
+  function exportPage(){const blob=new Blob(["\ufeff"+recordsCsv(filtered)],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="protechy-career-dna-page-"+(Math.floor(offset/25)+1)+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+  return <section className="career-record-list">
+    <div className="career-list-heading"><div><h2>{admin?"Completed assessments":"My Career DNA reports"}</h2><p className="muted">{admin?"Browse the consenting learners’ saved responses. Only follow up where permission is recorded.":"Access your previous assessments and their learning plans."}</p></div><button className="outline small" onClick={()=>setReload(v=>v+1)}>Refresh</button></div>
+    {admin&&<><div className="career-admin-stats"><div><strong>{rows.length}</strong><span>Responses on page</span></div><div><strong>{rows.filter(r=>r.followup_allowed).length}</strong><span>Follow-up permitted</span></div><div><strong>{rows.filter(r=>r.email_status==="accepted").length}</strong><span>Submitted for email</span></div></div><div className="career-admin-tools"><label>Search this page<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Name, email or career"/></label><label className="dna-consent"><input type="checkbox" checked={followupOnly} onChange={e=>setFollowupOnly(e.target.checked)}/>Follow-up permitted only</label><button className="outline small" disabled={!filtered.length||loading} onClick={exportPage}>Export this page as CSV</button></div></>}
+    <ErrorMessage error={error}/>
+    {loading?<p role="status">Loading reports…</p>:!filtered.length?<p>{admin?"No matching assessments on this page.":"No saved reports yet."} {!admin&&<a href="/find">Take Career DNA →</a>}</p>:filtered.map(r=><details key={r.id} className="career-record"><summary><div><strong>{admin?(r.name||r.email):(r.report.matches[0]?.name||"Career exploration")}</strong><span>{admin?r.email+" · "+r.report.profile.stage:r.report.profile.stage}</span><span>{date(r.created_at)} · {r.report.matches.slice(0,2).map(m=>m.name).join(", ")||"Still exploring"}</span></div><span className="career-tag">{delivery(r.email_status)}</span></summary><div className="career-record-body">{admin&&<p><strong>Permission to contact:</strong> {r.followup_allowed?"Yes":"No"}</p>}<ReportContent report={r.report} transcript/>{!admin&&<button className="outline small" onClick={()=>remove(r.id)}>Delete saved report</button>}</div></details>)}
+    {(offset>0||more)&&<div className="dna-navigation"><button className="outline small" disabled={offset===0||loading} onClick={()=>setOffset(o=>Math.max(0,o-25))}>Previous page</button><span>Page {Math.floor(offset/25)+1}</span><button className="outline small" disabled={!more||loading} onClick={()=>setOffset(o=>o+25)}>Next page</button></div>}
+  </section>
+}
+export default function CareerAccount({admin=false}:{admin?:boolean}){
+  const session=useAccount();
+  return <div className="career-account-layout"><AccountHeader session={session} admin={admin}/>{session?.account&&(admin&&!session.account.admin?<article className="panel"><h2>Access denied</h2><p>This Google account is not authorised to view ProTechy responses.</p><a className="outline" href="/account">Go to my account</a></article>:<RecordList admin={admin}/>)}</div>
+}

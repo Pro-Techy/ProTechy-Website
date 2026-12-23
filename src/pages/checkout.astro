@@ -1,11 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageBand from "../components/PageBand.astro";
 import Shop from "../components/Shop";
 ---
 
 <BaseLayout>
+  <PageBand title="Checkout" description="Choose a demo payment plan. No money will be collected." />
   <section class="wrap">
-    <h1>Checkout</h1>
     <Shop page="checkout" client:load />
   </section>
 </BaseLayout>

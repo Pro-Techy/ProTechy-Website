@@ -6,13 +6,36 @@ import Event from '../components/landing/Event.astro';
 import Testimonial from '../components/landing/Testimonial.astro';
 import Leadership from '../components/landing/Leadership.astro';
 import FinalCTA from '../components/landing/FinalCTA.astro';
+import DivisionCards from '../components/DivisionCards.astro';
+import CareerDNA from '../components/CareerDNA.astro';
 ---
-
 <BaseLayout>
-	<Hero />
-	<About />
-	<Event />
-	<Testimonial />
-	<Leadership />
-	<FinalCTA />
+  <Hero />
+  <section class="section" id="career-dna">
+    <div class="container">
+      <p class="eyebrow">ProTechy Career DNA</p>
+      <h2 class="section-title">Discover the career <span class="purple">that fits you</span></h2>
+      <p class="section-sub">Get adaptive questions based on your experience, explore 59 tech careers and discover a learning path that fits your goals. Free, no sign-up.</p>
+      <CareerDNA />
+    </div>
+  </section>
+  <About />
+  <DivisionCards />
+  <section class="section"><div class="container two">
+    <article class="panel"><h3>One course or a package</h3><p>Take a single skill, or explore a package that bundles courses, projects and support.</p></article>
+    <article class="panel"><h3>Negotiate your price</h3><p>Explore demo offers for families, groups and sponsored learners. Prices and team bids are simulated.</p></article>
+  </div></section>
+  <Event />
+  <Testimonial />
+  <Leadership />
+  <section class="section"><div class="container">
+    <p class="eyebrow">How it works</p>
+    <ol class="steps">
+      <li>Pick a division and add a course or a package to your cart.</li>
+      <li>Use a demo nickname. Parents enrol for Finkids and Tech Kids.</li>
+      <li>Choose a payment plan and preview your checkout.</li>
+      <li>Confirm your demo order. No payment will be collected.</li>
+    </ol>
+  </div></section>
+  <FinalCTA />
 </BaseLayout>

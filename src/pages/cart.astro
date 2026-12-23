@@ -1,11 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageBand from "../components/PageBand.astro";
 import Shop from "../components/Shop";
 ---
 
 <BaseLayout>
+  <PageBand title="Cart" description="Review your courses, packages and agreed prices." />
   <section class="wrap">
-    <h1>Cart</h1>
     <Shop page="cart" client:load />
   </section>
 </BaseLayout>

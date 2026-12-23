@@ -1,0 +1,78 @@
+import {randomBytes,createHash} from "node:crypto";
+export const noCache={"Cache-Control":"no-store, private","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
+export function json(data:unknown,status=200,headers:HeadersInit={}){return new Response(JSON.stringify(data),{status,headers:{...noCache,"Content-Type":"application/json; charset=utf-8",...headers}})}
+export const env=()=>({
+  origin:process.env.CAREER_DNA_SITE_ORIGIN?.replace(/\/$/,"")||"",
+  base:process.env.SUPABASE_URL?.replace(/\/$/,"")||"",
+  anon:process.env.SUPABASE_ANON_KEY||"",
+  service:process.env.SUPABASE_SERVICE_ROLE_KEY||"",
+  resend:process.env.RESEND_API_KEY||"",
+  from:process.env.CAREER_DNA_FROM_EMAIL||""
+});
+export function configured(request:Request){
+  const e=env();
+  try{return !!(e.anon&&e.service&&new URL(e.base).protocol==="https:"&&new URL(e.origin).protocol==="https:"&&e.origin===new URL(request.url).origin)}catch{return false}
+}
+export const emailEnabled=()=>!!(env().resend&&env().from);
+export const adminEmails=()=>new Set((process.env.CAREER_DNA_ADMIN_EMAILS||"").split(",").map(s=>s.trim().toLowerCase()).filter(Boolean));
+export const sessionCookie="__Host-pt-session", verifierCookie="__Host-pt-verifier", returnCookie="__Host-pt-return";
+export function cookie(request:Request,name:string){return request.headers.get("cookie")?.split(";").map(x=>x.trim()).find(x=>x.startsWith(name+"="))?.slice(name.length+1)||""}
+function setCookie(name:string,value:string,maxAge:number){return name+"="+value+"; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age="+maxAge}
+function destination(value:string|null){return value==="/find"?"/find":value==="/career-admin"?"/career-admin":"/account"}
+function redirect(location:string,cookies:string[]=[]){const headers=new Headers({...noCache,Location:location});for(const c of cookies)headers.append("Set-Cookie",c);return new Response(null,{status:303,headers})}
+export function startAuth(request:Request){
+  const e=env(),returnTo=destination(new URL(request.url).searchParams.get("next"));
+  const verifier=randomBytes(48).toString("base64url"), challenge=createHash("sha256").update(verifier).digest("base64url");
+  const url=new URL(e.base+"/auth/v1/authorize");
+  url.search=new URLSearchParams({provider:"google",redirect_to:e.origin+"/api/career-account?action=callback",code_challenge:challenge,code_challenge_method:"s256",scopes:"openid email profile",prompt:"select_account"}).toString();
+  return redirect(url.toString(),[setCookie(verifierCookie,verifier,600),setCookie(returnCookie,encodeURIComponent(returnTo),600)]);
+}
+export type Account={id:string;email:string;name:string;admin:boolean};
+function identity(user:any):Account|null {
+  if(typeof user?.id!=="string"||!/^[0-9a-f-]{36}$/i.test(user.id)||typeof user.email!=="string"||!user.email_confirmed_at)return null;
+  const email=user.email.trim().toLowerCase();
+  if(email.length>254||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email))return null;
+  // Trust the provider identity checked by the auth server, not a client-submitted address.
+  const google=user.identities?.find((i:any)=>i.provider==="google"&&i.identity_data?.email_verified===true&&String(i.identity_data?.email).toLowerCase()===email);
+  if(!google)return null;
+  const name=typeof google.identity_data.full_name==="string"?google.identity_data.full_name.slice(0,120):typeof google.identity_data.name==="string"?google.identity_data.name.slice(0,120):"";
+  return {id:user.id,email,name,admin:adminEmails().has(email)};
+}
+export async function authenticate(token:string):Promise<Account|null>{
+  if(!token||token.length>3800)return null;
+  const e=env();
+  try{const r=await fetch(e.base+"/auth/v1/user",{headers:{apikey:e.anon,Authorization:"Bearer "+token},signal:AbortSignal.timeout(8000),cache:"no-store"});return r.ok?identity(await r.json()):null}catch{return null}
+}
+export function currentAccount(request:Request){return authenticate(cookie(request,sessionCookie))}
+export async function callback(request:Request){
+  let target="/account";try{target=destination(decodeURIComponent(cookie(request,returnCookie)))}catch{}
+  const clear=[setCookie(verifierCookie,"",0),setCookie(returnCookie,"",0)];
+  const verifier=cookie(request,verifierCookie),code=new URL(request.url).searchParams.get("code");
+  if(!/^[A-Za-z0-9_-]{64}$/.test(verifier)||!code||code.length>200)return redirect(target+"?auth=failed",clear);
+  try{
+    const e=env();
+    const r=await fetch(e.base+"/auth/v1/token?grant_type=pkce",{method:"POST",headers:{apikey:e.anon,"Content-Type":"application/json"},body:JSON.stringify({auth_code:code,code_verifier:verifier}),signal:AbortSignal.timeout(12000)});
+    if(!r.ok)return redirect(target+"?auth=failed",clear);
+    const tokens=await r.json(),token=tokens.access_token;
+    if(typeof token!=="string"||! /^[A-Za-z0-9._-]+$/.test(token)||token.length>3800||!await authenticate(token))return redirect(target+"?auth=failed",clear);
+    const expiry=Math.min(3600,Number(tokens.expires_in)||3600);
+    return redirect(target+"?auth=success",[...clear,setCookie(sessionCookie,token,Math.max(0,expiry))]);
+  }catch{return redirect(target+"?auth=failed",clear)}
+}
+export async function logout(request:Request){
+  const token=cookie(request,sessionCookie),e=env();
+  if(token)try{await fetch(e.base+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:e.anon,Authorization:"Bearer "+token},signal:AbortSignal.timeout(4000)})}catch{}
+  const headers=new Headers({...noCache,"Content-Type":"application/json"});headers.append("Set-Cookie",setCookie(sessionCookie,"",0));return new Response(JSON.stringify({ok:true}),{headers})
+}
+export async function requestJson(request:Request){
+  if(!request.headers.get("content-type")?.startsWith("application/json")||Number(request.headers.get("content-length")||0)>12000||!request.body)throw Error("invalid request");
+  const reader=request.body.getReader();let length=0;const chunks:Uint8Array[]=[];
+  while(true){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>12000){await reader.cancel();throw Error("request too large")}chunks.push(value)}
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+}
+export async function database(path:string,method="GET",body?:unknown,extra:Record<string,string>={}){
+  const e=env();
+  const r=await fetch(e.base+"/rest/v1/"+path,{method,headers:{apikey:e.service,Authorization:"Bearer "+e.service,"Content-Type":"application/json",...extra},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(8000),cache:"no-store"});
+  if(!r.ok)throw Error("Database request failed");
+  return r.status===204?null:r.json();
+}

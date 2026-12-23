@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageBand from "../components/PageBand.astro";
+import CareerAccount from "../components/CareerAccount";
+---
+<BaseLayout>
+  <PageBand title="Career DNA management" description="Review completed assessments, report email status and consented follow-up opportunities." />
+  <section class="wrap career-account-wrap"><CareerAccount admin={true} client:load /></section>
+</BaseLayout>
