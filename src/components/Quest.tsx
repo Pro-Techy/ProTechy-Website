@@ -1,5 +1,7 @@
 import {useEffect, useState} from "react";
 import {quests, scoreChallenge} from "../data/quests";
+import {families} from "../data/careers";
+
 export default function Quest() {
   const [role, choose]=useState("");
   const [step, setStep]=useState(0);
@@ -7,6 +9,7 @@ export default function Quest() {
   const [selected, select]=useState<number[]>([]);
   const [earned, setEarned]=useState<number|null>(null);
   const [feeling, setFeeling]=useState("");
+  const [family, setFamily]=useState("all");
   function start(id:string){
     choose(id); setStep(0); setXp(0); select([]); setEarned(null); setFeeling("");
   }
@@ -15,14 +18,26 @@ export default function Quest() {
     if(requested && Object.hasOwn(quests,requested))start(requested);
   },[]);
   const quest=quests[role];
-  if(!quest)return <>
-    <div className="tiles">{Object.entries(quests).map(([id,q])=><article className="panel" key={id}>
-      <span className="quest-icon" aria-hidden="true">{q.ic}</span><h2>{q.n}</h2>
-      <p>Three short challenges. Earn XP and unlock a badge.</p>
-      <button className="pill" onClick={()=>start(id)}>Start quest</button>
-    </article>)}</div>
-    <p className="muted">Try Product Management, UI/UX Design or Software Engineering.</p>
-  </>;
+  if(!quest) {
+    const legacy=Object.entries(quests).filter(([,q])=>!q.family);
+    const groups=[...families.map(f=>({id:f.id,name:f.name,icon:f.icon,paths:Object.entries(quests).filter(([,q])=>q.family===f.id)})), ...(legacy.length?[{id:"starter",name:"Starter quests",icon:"✨",paths:legacy}]:[])];
+    const visible=family==="all"?groups:groups.filter(group=>group.id===family);
+    return <>
+      <p className="muted">Choose from {Object.keys(quests).length} hands-on paths across {families.length} areas of tech. Each path has three short, role-specific challenges.</p>
+      <div className="actions quest-filters" aria-label="Filter career paths">
+        <button className={family==="all"?"pill":"outline small"} onClick={()=>setFamily("all")}>All paths</button>
+        {groups.map(group=><button key={group.id} className={family===group.id?"pill":"outline small"} onClick={()=>setFamily(group.id)}>{group.icon} {group.name}</button>)}
+      </div>
+      {visible.map(group=><section className="quest-group" key={group.id}>
+        <h2>{group.icon} {group.name} <span className="muted">· {group.paths.length} paths</span></h2>
+        <div className="tiles">{group.paths.map(([id,q])=><article className="panel" key={id}>
+          <span className="quest-icon" aria-hidden="true">{q.ic}</span><h3>{q.n}</h3>
+          <p>Three practical challenges. Earn XP and unlock a badge.</p>
+          <button className="pill" onClick={()=>start(id)}>Start quest</button>
+        </article>)}</div>
+      </section>)}
+    </>;
+  }
   if(step===quest.steps.length)return <article className="panel quest-panel">
     <p className="success-text">Quest complete!</p>
     <h2>{quest.ic} {quest.n} · {xp} XP</h2>
