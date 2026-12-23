@@ -53,19 +53,24 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .hero-image{position:relative;display:flex;align-self:end;isolation:isolate;justify-content:center;align-items:end;min-width:0}
 .hero-image:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#9a7bff,transparent 70%);z-index:-1}
 .hero-image img{width:100%;max-height:430px;object-fit:contain;filter:drop-shadow(0 0 28px #fac23a60)}
-.hero-floating-caption{position:absolute;right:4px;top:12px;text-align:right;font-size:14px;line-height:1.45;z-index:2}
-/* The original ProTechy motion: individual headline words rise in sequence,
-   while the hero artwork and its message float continuously. CSS-only so
-   prebuilt/static previews have the same effect as a deployed source build. */
-.headline-word{display:inline-block;max-width:100%}
+.hero-float-card{position:absolute;z-index:2;display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid #ffffff55;border-radius:15px;background:linear-gradient(135deg,#ffffff29,#ffffff13);box-shadow:0 10px 32px #190b4433,inset 0 1px #ffffff30;backdrop-filter:blur(12px);color:#fff;line-height:1.22}
+.hero-float-card strong,.hero-float-card small{display:block}
+.hero-float-card strong{font-size:13px;font-weight:700;white-space:nowrap}
+.hero-float-card small{font-size:11px;color:#f2ecff;white-space:nowrap}
+.hero-float-card-top{right:2%;top:28%;animation-delay:-1.3s}
+.hero-float-card-bottom{left:0;bottom:13%;animation-delay:-3.2s}
+.hero-float-dot{width:10px;height:10px;flex:none;background:var(--y);border-radius:50%;box-shadow:0 0 14px #fac23a88}
+.hero-float-star{display:grid;place-items:center;width:35px;height:35px;flex:none;border-radius:10px;background:var(--y);color:#421f93;font-size:24px;line-height:1}
 @media(prefers-reduced-motion:no-preference){
   .headline-word{animation:protechy-word-rise .6s ease both;animation-delay:calc(150ms + var(--word-index,0)*70ms)}
   .hero-image img{animation:protechy-float 6s ease-in-out infinite}
-  .hero-floating-caption{animation:protechy-float-caption 5s ease-in-out infinite}
+  .hero-float-card-top{animation:protechy-badge-top 5s ease-in-out infinite}
+  .hero-float-card-bottom{animation:protechy-badge-bottom 5.8s ease-in-out infinite}
 }
 @keyframes protechy-word-rise{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
 @keyframes protechy-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-@keyframes protechy-float-caption{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes protechy-badge-top{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-11px) rotate(-1deg)}}
+@keyframes protechy-badge-bottom{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(9px) rotate(1deg)}}
 .section{padding:34px 0}
 .eyebrow{font:700 20px/1.35 var(--font-poppins);color:var(--p);text-align:center;margin-bottom:7px}
 .section-title{font-size:clamp(29px,4.8vw,46px);text-align:center;letter-spacing:-.025em}
@@ -165,6 +170,9 @@ footer{padding:30px 0 42px;font-size:14px}
   .hero-grid{grid-template-columns:1fr;gap:0;padding-top:30px}
   .hero-copy{padding-bottom:10px}
   .hero-image img{max-height:340px}
+  .hero-float-card{padding:9px 11px}
+  .hero-float-card-top{right:0;top:25%}
+  .hero-float-card-bottom{left:0;bottom:10%}
   .menu{gap:8px}.menu a{padding:7px 15px;font-size:14px}
   .section{padding:28px 0}
   .two{grid-template-columns:1fr}.cta-copy{max-width:100%}.cta-bg,.cta-person{display:none}
