@@ -25,7 +25,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .skip-link{position:absolute;left:12px;top:-100px;z-index:100;background:white;color:var(--p);padding:12px}
 .skip-link:focus{top:12px}
 .container{width:min(1120px,100%);margin-inline:auto;padding-inline:20px}
-.demo{background:var(--y);color:#2b1a00;text-align:center;font-size:13px;font-weight:600;padding:6px 14px}
 .site-header{position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 1px 0 var(--ln)}
 .header-top{display:flex;align-items:center;justify-content:space-between;padding:9px 0;gap:12px}
 .logo{display:block;width:104px;height:auto}
