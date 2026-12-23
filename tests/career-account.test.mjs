@@ -83,3 +83,17 @@ test("consented AI guidance is included in the saved and emailed report; identit
     const response=await POST(req("save",{...basePayload,aiConsent:true}));assert.equal(response.status,201);const data=await response.json();assert.ok(data.record.report.ai.summary.includes("data projects"));assert.equal(data.record.email_status,"accepted");assert.equal(aiCalls,1);assert.equal(emailCalls,1);
   }finally{globalThis.fetch=original;cleanup()}
 });
+test("Google button flow binds a hashed nonce and exchanges the ID token with Supabase",async()=>{
+  setEnv();process.env.GOOGLE_CLIENT_ID="123-abc.apps.googleusercontent.com";const original=globalThis.fetch;
+  try{
+    assert.equal((await GET(req("session")).then(r=>r.json())).googleButton,true);
+    const start=await GET(req("google-nonce"));const data=await start.json();assert.equal(data.clientId,"123-abc.apps.googleusercontent.com");
+    const raw=start.headers.getSetCookie()[0].split(";")[0].split("=")[1];
+    const {createHash}=await import("node:crypto");assert.equal(data.nonce,createHash("sha256").update(raw).digest("hex"));
+    globalThis.fetch=async(url,opts)=>{if(url.includes("grant_type=id_token")){const b=JSON.parse(opts.body);assert.equal(b.provider,"google");assert.equal(b.nonce,raw);assert.equal(b.id_token,"a.b.c");return result({access_token:"test.token",expires_in:3600})}return result(fakeUser())};
+    const ok=await POST(req("google",{credential:"a.b.c"},{cookie:"__Host-pt-nonce="+raw}));assert.equal(ok.status,200);
+    assert.ok(ok.headers.getSetCookie().some(c=>c.startsWith("__Host-pt-session=test.token")));
+    assert.equal((await POST(req("google",{credential:"a.b.c"},{cookie:""}))).status,400);
+    assert.equal((await POST(req("google",{credential:"a.b.c"},{cookie:"__Host-pt-nonce="+raw,origin:"https://evil.test"}))).status,403);
+  }finally{globalThis.fetch=original;delete process.env.GOOGLE_CLIENT_ID;cleanup()}
+});

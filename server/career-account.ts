@@ -59,6 +59,33 @@ export async function callback(request:Request){
     return redirect(target+"?auth=success",[...clear,setCookie(sessionCookie,token,Math.max(0,expiry))]);
   }catch{return redirect(target+"?auth=failed",clear)}
 }
+export const nonceCookie="__Host-pt-nonce";
+export const googleClientId=()=>{const id=process.env.GOOGLE_CLIENT_ID?.trim()||"";return /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(id)?id:""};
+// Google receives the SHA-256 of the nonce; Supabase receives the raw value and checks it against the ID token.
+export function googleNonce(){
+  const raw=randomBytes(32).toString("base64url"),hashed=createHash("sha256").update(raw).digest("hex");
+  const headers=new Headers({...noCache,"Content-Type":"application/json; charset=utf-8"});
+  headers.append("Set-Cookie",setCookie(nonceCookie,raw,600));
+  return new Response(JSON.stringify({clientId:googleClientId(),nonce:hashed}),{headers});
+}
+export async function googleIdTokenSignIn(request:Request){
+  const fail=(status=401)=>{const headers=new Headers({...noCache,"Content-Type":"application/json; charset=utf-8"});headers.append("Set-Cookie",setCookie(nonceCookie,"",0));return new Response(JSON.stringify({error:"Google sign-in could not be completed. Please try again."}),{status,headers})};
+  const nonce=cookie(request,nonceCookie);
+  let input:any;try{input=await requestJson(request)}catch{return fail(400)}
+  const credential=input?.credential;
+  if(!/^[A-Za-z0-9_-]{43}$/.test(nonce)||typeof credential!=="string"||credential.length>4096||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(credential))return fail(400);
+  try{
+    const e=env();
+    const r=await fetch(e.base+"/auth/v1/token?grant_type=id_token",{method:"POST",headers:{apikey:e.anon,"Content-Type":"application/json"},body:JSON.stringify({provider:"google",id_token:credential,nonce}),signal:AbortSignal.timeout(12000)});
+    if(!r.ok)return fail();
+    const tokens=await r.json(),token=tokens.access_token;
+    if(typeof token!=="string"||!/^[A-Za-z0-9._-]+$/.test(token)||token.length>3800||!await authenticate(token))return fail();
+    const expiry=Math.min(3600,Number(tokens.expires_in)||3600);
+    const headers=new Headers({...noCache,"Content-Type":"application/json; charset=utf-8"});
+    headers.append("Set-Cookie",setCookie(nonceCookie,"",0));headers.append("Set-Cookie",setCookie(sessionCookie,token,Math.max(0,expiry)));
+    return new Response(JSON.stringify({ok:true}),{headers});
+  }catch{return fail(502)}
+}
 export async function logout(request:Request){
   const token=cookie(request,sessionCookie),e=env();
   if(token)try{await fetch(e.base+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:e.anon,Authorization:"Bearer "+token},signal:AbortSignal.timeout(4000)})}catch{}
