@@ -17,9 +17,9 @@
       <div class="mt-8">
         <p class="text-header-text" id="about-text">We give under-represented youth the tools, knowledge, and hands on experience they need to break into tech and build futures that are entirely their own.</p>
 
-        <button class="border-[#5929C6] border text-[#5929C6] rounded-full px-14 py-4 bg-transparent hover:bg-[#5929C6] cursor-pointer hover:text-white transition-all duration-0.3 mt-6" id="about-button">
+        <a href={Astro.url.pathname.startsWith("/about")?"/programmes":"/about"} style="text-align:center" class="border-[#5929C6] border text-[#5929C6] rounded-full px-14 py-4 bg-transparent hover:bg-[#5929C6] cursor-pointer hover:text-white transition-all duration-0.3 mt-6" id="about-button">
           Learn More
-        </button>
+        </a>
       </div>
     </div>
 

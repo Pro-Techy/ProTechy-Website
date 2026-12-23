@@ -6,6 +6,11 @@ import '../styles/global.css';
 import { Menu } from '@lucide/astro';
 import { X } from '@lucide/astro';
 
+import {House, BookOpen, Compass, ShoppingCart, User} from '@lucide/astro'
+const dock=[['/','Home',House],['/programmes','Programmes',BookOpen],['/find','Find',Compass],['/cart','Cart',ShoppingCart],['/account','Me',User]] as const
+const links=[['/','Home'],['/about','About'],['/programmes','Programmes'],['/find','Career DNA'],['/quest','Quest'],['/events','Events'],['/cart','Cart'],['/account','Account']]
+const slug = Astro.url.pathname.split('/')[1]
+const title = links.find(([href])=> href==='/'+slug)?.[1] || (slug==='techkids'?'Tech Kids':slug.charAt(0).toUpperCase()+slug.slice(1))
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -16,9 +21,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		<link rel="icon" href="/logo.avif" />
     <link rel="canonical" href={canonicalURL} />
 		<meta name="viewport" content="width=device-width" />
-    <meta name="description" content="Empowering the next generation of tech leaders through accessible, high quality computer science education.One or two sentences on what ProTechy does and who it's for." />
+    <meta name="description" content="Empowering the next generation of tech leaders through accessible, high quality computer science education." />
 		<meta name="generator" content={Astro.generator} />
-		<title>ProTechy Technology | Empowering the Next Generation of Tech Leaders</title>
+		<title>{title} | ProTechy Technology</title>
 	</head>
 	<body class="overflow-x-hidden">
     <header class="flex items-center justify-around p-2 lg:justify-around" id="header">
@@ -28,9 +33,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       </div>
 
       <div class="lg:hidden flex items-center justify-center gap-4">
-        <button id="apply-button" class="rounded-full px-4 py-2 cursor-pointer transition-all duration-300 bg-linear-to-tr from-[#5929C6] to-[#6D3CDE] text-white border border-transparent">
+        <a href="/programmes" style="text-align:center" id="apply-button" class="rounded-full px-4 py-2 cursor-pointer transition-all duration-300 bg-linear-to-tr from-[#5929C6] to-[#6D3CDE] text-white border border-transparent">
           Apply Now
-        </button>
+        </a>
 
         <button id="menu-toggle" class="cursor-pointer focus:outline-none" aria-label="Open Menu">
           <Menu size={24} class="pointer-events-none" />
@@ -41,41 +46,36 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 z-45 opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
       <!-- Sidebar Panel -->
-      <div id="sidebar-content" class="h-screen w-[75%] bg-white/20 backdrop-blur-xl fixed top-0 right-0 z-50 shadow-lg">
+      <div id="sidebar-content" inert class="h-screen w-[75%] bg-white overflow-auto backdrop-blur-xl fixed top-0 right-0 z-50 shadow-lg">
         <button id="close-menu" type="button" class="absolute top-2 right-4 cursor-pointer p-2" aria-label="Close Menu">
           <X size={32} class="pointer-events-none" />
         </button>
         <nav>
-          <ul class="flex flex-col gap-12 p-4 text-3xl pt-16">
-            <li><a href="#">Home</a></li>
-            <li><a href="#">About</a></li>
-            <li><a href="#">For Student <span class="inline-block transform rotate-90">{'>'}</span></a></li>
-            <li><a href="#">Past Events</a></li>
+          <ul class="flex flex-col gap-5 p-4 text-xl pt-16">
+            {links.map(([href,label])=><li><a href={href}>{label}</a></li>)}
           </ul>
         </nav>
       </div>
 
       <!-- Navigation -->
       <div class="hidden list-none lg:flex gap-4 font-inter text-md text-header-text">
-        <li><a href="#">Home</a></li>
-        <li><a href="#">About</a></li>
-        <li><a href="#">For Student <span class="inline-block transform rotate-90">{'>'}</span></a></li>
-        <li><a href="#">Past Events</a></li>
+        {links.map(([href,label])=><li><a href={href}>{label}</a></li>)}
       </div>
 
       <!-- Header CTA -->
-      <div id="cta-container" class="hidden lg:flex gap-6 text-lg">
-        <button id="partner-button" class="rounded-full px-4 py-2 cursor-pointer transition-all duration-300 bg-transparent border border-[#5929C6] text-[#5929C6]">
+      <div id="cta-container" class="hidden xl:flex gap-3 text-sm">
+        <a href="/consult" style="text-align:center" id="partner-button" class="rounded-full px-4 py-2 cursor-pointer transition-all duration-300 bg-transparent border border-[#5929C6] text-[#5929C6]">
           Partner With Us
-        </button>
+        </a>
 
-        <button id="apply-button-desktop" class="rounded-full px-4 py-2 cursor-pointer transition-all duration-300 bg-linear-to-tr from-[#5929C6] to-[#6D3CDE] text-white border border-transparent">
+        <a href="/programmes" style="text-align:center" id="apply-button-desktop" class="rounded-full px-4 py-2 cursor-pointer transition-all duration-300 bg-linear-to-tr from-[#5929C6] to-[#6D3CDE] text-white border border-transparent">
           Apply Now
-        </button>
+        </a>
       </div>
     </header>
 
-		<main>
+		<nav class="dock" aria-label="Quick links">{dock.map(([href,label,Icon])=><a href={href} aria-current={(Astro.url.pathname.replace(/\/$/,'')||'/')===href?'page':undefined}><Icon size={21}/>{label}</a>)}</nav>
+<main>
 			<slot />
 		</main>
 
@@ -102,16 +102,16 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         <div>
           <h3 class="font-poppins text-lg font-bold">For Students</h3>
           <ul class="list-none text-header-text">
-            <li><a href="#">Apply Now</a></li>
-            <li><a href="#">Browse Programs</a></li>
+            <li><a href="/programmes">Apply Now</a></li>
+            <li><a href="/programmes">Browse Programs</a></li>
           </ul>
         </div>
 
         <div>
           <h3 class="font-poppins text-lg font-bold">About Us</h3>
           <ul class="list-none text-header-text">
-            <li><a href="#">Our Mission</a></li>
-            <li><a href="#">Careers</a></li>
+            <li><a href="/about">Our Mission</a></li>
+            <li><a href="/find">Careers</a></li>
           </ul>
         </div>
 
@@ -119,14 +119,15 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
           <h3 class="font-poppins text-lg font-bold">Support</h3>
           <ul class="list-none text-header-text">
             <li><a href="mailto:protechyx@gmail.com">protechyx@gmail.com</a></li>
-            <li><a href="#">Partner With Us</a></li>
-            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="/consult">Partner With Us</a></li>
+            <li><a href="/privacy">Privacy Policy</a></li>
           </ul>
         </div>
       </div>
      </footer>
 
       <script>
+        import '../mobile'
         const menuToggle = document.getElementById('menu-toggle');
         const sidebarContent = document.getElementById('sidebar-content');
         const closeMenu = document.getElementById('close-menu');
@@ -134,11 +135,11 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         const partnerBtn = document.getElementById('partner-button');
 
         menuToggle?.addEventListener('click', () => {
-          sidebarContent?.classList.add('open');
+          sidebarContent?.removeAttribute('inert'); sidebarContent?.classList.add('open');
         });
 
         closeMenu?.addEventListener('click', () => {
-          sidebarContent?.classList.remove('open');
+          sidebarContent?.setAttribute('inert',''); sidebarContent?.classList.remove('open');
         });
 
         partnerBtn?.addEventListener('mouseenter', () => {

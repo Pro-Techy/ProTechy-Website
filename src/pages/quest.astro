@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Quest from "../components/Quest";
+---
+
+<BaseLayout>
+  <section class="wrap">
+    <header class="banner">
+      <h1>Career Quest</h1>
+      <p>
+        Try three roles. Earn 50 XP per challenge and a badge for each pair.
+      </p>
+    </header>
+    <Quest client:load />
+  </section>
+</BaseLayout>
