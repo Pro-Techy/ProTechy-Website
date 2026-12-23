@@ -1,127 +1,53 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import { divisions, programmes, pricing, money } from "../data/programmes";
-import Shop from "../components/Shop";
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBand from '../components/PageBand.astro';
+import ProgrammeCard from '../components/ProgrammeCard.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import { divisions, programmes, services } from '../data/programmes';
+import Shop from '../components/Shop';
 export function getStaticPaths() {
-  return divisions.map((division) => ({
-    params: { division: division.slug },
-    props: { division },
-  }));
+  return divisions.map(division => ({params:{division:division.slug}, props:{division}}));
 }
-const { division: d } = Astro.props;
+const {division:d} = Astro.props;
 ---
-
 <BaseLayout>
-  <section class="wrap">
-    <a href="/programmes">← All programmes</a>
-    <header class="banner">
-      <h1>
-        {d.name} {d.max && <span aria-hidden="true">👧🏾 👦🏿</span>}
-      </h1>
-      <p>{d.intro}</p>
-    </header>
-    {d.slug === "consult" ? (
-      <article class="panel">
-        <h2>Request a quote</h2>
-        <p>Tell us about your team, goals, timeline and budget.</p>
-        <a
-          class="pill"
-          href="mailto:protechyx@gmail.com?subject=Consult%20quote%20request&body=Team%3A%0AGoals%3A%0ATimeline%3A%0ABudget%3A"
-        >
-          Request a quote by email
-        </a>
-      </article>
-    ) : (
-      <>
-        <div class="row">
-          <button class="pill" aria-pressed="true" data-tab="false">
-            Individual courses
-          </button>
-          <button class="pill" aria-pressed="false" data-tab="true">
-            Packages
-          </button>
-          {d.max && (
-            <select id="age" aria-label="Filter by age">
-              <option value="">All ages</option>
-              {Array.from({ length: d.max - 6 }, (_, i) => (
-                <option value={7 + i}>Age {7 + i}</option>
-              ))}
-            </select>
-          )}
-        </div>
-        <div class="tiles">
-          {programmes
-            .filter((p) => p.slug === d.slug)
-            .map((p) => (
-              <article
-                class="panel"
-                hidden={p.bundle}
-                data-bundle={String(p.bundle)}
-                data-min={p.min}
-                data-max={p.max}
-              >
-                {p.min > 0 && (
-                  <strong>
-                    Ages {p.min}–{p.max}
-                  </strong>
-                )}
-                <h3>{p.title}</h3>
-                <p>{p.description}</p>
-                {!p.bundle && (
-                  <select aria-label={"Class format for " + p.title}>
-                    <option value="1">Group class</option>
-                    <option value={pricing.privateMultiplier}>
-                      One-on-one (+60%)
-                    </option>
-                  </select>
-                )}
-                <strong data-price={p.price}>{money(p.price)}</strong>
-                <div class="row">
-                  <button class="pill" data-add={p.title}>
-                    Add to cart
-                  </button>
-                  <button class="outline" data-offer={p.title}>
-                    Negotiate
-                  </button>
-                </div>
-              </article>
-            ))}
-        </div>
-        <Shop client:load page="division" />
-      </>
-    )}
+  <PageBand title="PROTECHY" highlight={d.name} description={d.tagline+'. '+d.intro} back="/programmes" backLabel="All programmes" />
+  <section class="container catalog-section">
+    <p class="goal">{d.goal}</p>
+    {d.max && <div class="safe"><strong>Parent-led.</strong> Only parents or guardians should enrol and pay. Children practise financial skills with simulations, never real money or bank accounts.</div>}
+    {d.slug === 'consult' ? <div class="tiles">{services.map(s=><ServiceCard {...s}/>)}</div> : <>
+      <div class="tabs" aria-label="Programme format">
+        <button class="pill" aria-pressed="true" data-tab="false">Individual courses</button>
+        <button class="pill" aria-pressed="false" data-tab="true">Packages</button>
+      </div>
+      {d.max && <div class="tabs age-tabs" aria-label="Age group">
+        <button class="pill small" aria-pressed="true" data-age="all">All ages</button>
+        <button class="pill small" aria-pressed="false" data-age="7-9">7–9</button>
+        <button class="pill small" aria-pressed="false" data-age="10-12">10–12</button>
+        <button class="pill small" aria-pressed="false" data-age={d.slug==='techkids'?'13-17':'13-19'}>{d.slug==='techkids'?'13–17':'13–19'}</button>
+      </div>}
+      <div class="tiles">{programmes.filter(p=>p.slug===d.slug).map(p=><ProgrammeCard programme={p} hidden={p.bundle}/>)}</div>
+      <p id="no-results" class="muted" role="status" hidden>No programmes in this age group. Try another group or view packages.</p>
+      <Shop client:load page="division" />
+    </>}
   </section>
 </BaseLayout>
 <script>
-  import { money } from "../data/programmes";
-  const age = document.querySelector<HTMLSelectElement>("#age");
-  const tabs = document.querySelectorAll<HTMLButtonElement>("[data-tab]");
-  function filter(bundle: string) {
-    tabs.forEach((t) =>
-      t.setAttribute("aria-pressed", String(t.dataset.tab === bundle)),
-    );
-    document.querySelectorAll<HTMLElement>("[data-bundle]").forEach((card) => {
-      const a = Number(age?.value);
-      card.hidden =
-        card.dataset.bundle !== bundle ||
-        (!!a && (a < Number(card.dataset.min) || a > Number(card.dataset.max)));
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+  const ages = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-age]'));
+  let bundle = 'false', age = 'all';
+  function filter() {
+    let shown = 0;
+    tabs.forEach(t=>t.setAttribute('aria-pressed', String(t.dataset.tab===bundle)));
+    ages.forEach(t=>t.setAttribute('aria-pressed', String(t.dataset.age===age)));
+    const [min,max] = age.split('-').map(Number);
+    document.querySelectorAll<HTMLElement>('[data-bundle]').forEach(card=>{
+      card.hidden=card.dataset.bundle!==bundle || (age!=='all' && (Number(card.dataset.min)>max || Number(card.dataset.max)<min));
+      if(!card.hidden) shown++;
     });
+    const empty = document.getElementById('no-results');
+    if(empty) empty.hidden=shown>0;
   }
-  tabs.forEach((t) => (t.onclick = () => filter(t.dataset.tab!)));
-  if (age)
-    age.onchange = () =>
-      filter(
-        document.querySelector<HTMLElement>("[data-tab][aria-pressed=true]")!
-          .dataset.tab!,
-      );
-  document.querySelectorAll<HTMLSelectElement>("[data-bundle] select").forEach(
-    (select) =>
-      (select.onchange = () => {
-        const label =
-          select.parentElement!.querySelector<HTMLElement>("[data-price]")!;
-        label.textContent = money(
-          Math.round(Number(label.dataset.price) * Number(select.value)),
-        );
-      }),
-  );
+  tabs.forEach(t=>t.onclick=()=>{bundle=t.dataset.tab!;filter()});
+  ages.forEach(t=>t.onclick=()=>{age=t.dataset.age!;filter()});
 </script>

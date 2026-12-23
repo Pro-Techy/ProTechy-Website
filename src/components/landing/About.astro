@@ -1,113 +1,12 @@
----
-
----
-
-<section class="py-12 px-2" id="about-section">
-  <h2 class="text-center text-2xl text-primary font-poppins font-bold mb-4" id="about-header-text">Who We Are</h2>
-
-  <div class="flex flex-col lg:flex-row gap-4">
-    <!-- Left Side -->
-    <div class="flex-1">
-      <!-- About section text -->
-      <div>
-        <p class="text-5xl font-bricolage font-bold" id="about-main-text">ONE AIM.</p>
-        <p class="text-5xl font-bricolage font-bold" id="about-main-text-2">EQUIP THE<span class="block mt-4 text-yellow-text">NEXT GEN</span></p>
-        <img src="/about-line.avif" alt="" class="w-60 object-contain" id="about-line">
-      </div>
-      <div class="mt-8">
-        <p class="text-header-text" id="about-text">We give under-represented youth the tools, knowledge, and hands on experience they need to break into tech and build futures that are entirely their own.</p>
-
-        <a href={Astro.url.pathname.startsWith("/about")?"/programmes":"/about"} style="text-align:center" class="border-[#5929C6] border text-[#5929C6] rounded-full px-14 py-4 bg-transparent hover:bg-[#5929C6] cursor-pointer hover:text-white transition-all duration-0.3 mt-6" id="about-button">
-          Learn More
-        </a>
-      </div>
+<section class="section" id="about-section">
+  <div class="container two">
+    <div>
+      <p class="eyebrow align-left">Who we are</p>
+      <h2 class="section-title align-left purple">One aim. Equip the next gen.</h2>
     </div>
-
-    <!-- Right Side -->
-     <div class="flex-1 flex justify-center items-center">
-      <img src="/about-image.avif" alt="About image" class="lg:border lg:border-yellow-text rounded-lg aspect-2/2 md:aspect-2/1 object-contain" id="about-image"/>
-     </div>
+    <div>
+      <p>We give under-represented youth the tools, knowledge and hands-on experience they need to break into tech and build futures that are entirely their own.</p>
+      <a href={Astro.url.pathname.startsWith('/about') ? '/programmes' : '/about'} class="text-link">Learn more ⟶</a>
+    </div>
   </div>
 </section>
-
-<script>
-  import gsap from 'gsap';
-  import { SplitText } from 'gsap/SplitText';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  gsap.registerPlugin(SplitText);
-  gsap.registerPlugin(ScrollTrigger);
-
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: '#about-section',
-      start: 'top center'
-    }
-  });
-
-  const aboutMainText = new SplitText('#about-main-text', {
-    type: 'words'
-  });
-
-  const aboutContentText = new SplitText('#about-text', {
-    type: 'words'
-  });
-
-  const aboutMainText2 = new SplitText('#about-main-text-2', {
-    type: 'words'
-  });
-
-  tl.from('#about-section', {
-    y: 40,
-    opacity: 0,
-    duration: 0.7
-  })
-
-  tl.from('#about-header-text', {
-    y: 20,
-    opacity: 0,
-    duration: 0.3
-  },
-  '-=0.5'
-  );
-
-  tl.from(aboutMainText.words, {
-    y: 40,
-    opacity: 0,
-    duration: 0.4
-  },
-  '-=0.2'
-  );
-
-  tl.from(aboutMainText2.words, {
-    y: 40,
-    opacity: 0,
-    stagger: 0.04,
-    duration: 0.5
-  },
-  '-=0.2');
-
-  tl.from('#about-line', {
-    opacity: 0,
-    duration: 0.3
-  });
-
-  tl.from(aboutContentText.words, {
-    y: 20,
-    opacity: 0,
-    stagger: 0.02,
-    duration: 0.4
-  }, '-=0.1');
-
-  tl.from('#about-button', {
-    y: 10,
-    opacity: 0,
-    duration: 0.3
-  });
-
-  tl.from('#about-image', {
-    y: 10,
-    opacity: 0,
-    duration: 0.3
-  });
-  
-</script>

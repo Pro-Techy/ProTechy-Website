@@ -1,0 +1,13 @@
+---
+import { divisions } from '../data/programmes';
+---
+<section class="section" id="divisions">
+  <div class="container">
+    <p class="eyebrow">Our Divisions</p>
+    <h2 class="section-title">Six ways to learn <span class="purple">with PROTECHY</span></h2>
+    <p class="section-sub">Explore individual courses, packages and consulting services.</p>
+    <div class="tiles section-grid">
+      {divisions.map(d => <a href={'/' + d.slug} class="division-card"><h3>{d.name}</h3><p>{d.tagline}</p><small>{d.intro}</small><span class="text-link">Explore ⟶</span></a>)}
+    </div>
+  </div>
+</section>

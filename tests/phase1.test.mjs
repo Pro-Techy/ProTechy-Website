@@ -44,3 +44,18 @@ test("Every trait has a complete set of career matches", () => {
     assert.ok(results[2].match > 0);
   });
 });
+
+test("The demo catalogue has unique stable IDs and valid prices, durations and age ranges", () => {
+  assert.equal(new Set(programmes.map(p => p.id)).size, programmes.length);
+  assert.equal(programmes.length, 46);
+  for (const p of programmes) {
+    assert.ok(p.id.startsWith(p.slug+"-"));
+    assert.ok(p.price > 0);
+    assert.ok(p.duration);
+    assert.ok(p.min <= p.max);
+    assert.ok(divisions.some(d=>d.slug===p.slug));
+  }
+  const pm=programmes.filter(p=>p.title==="Product Management");
+  assert.equal(pm.length,2);
+  assert.notEqual(pm[0].id,pm[1].id);
+});

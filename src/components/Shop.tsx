@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { schedule, money, pricing, programmes } from "../data/programmes";
+import { schedule, money, pricing, programmes, divisions } from "../data/programmes";
 import Negotiation from "./Negotiation";
 type Item = { title: string; price: number };
 type Action = { item: Item; offer: boolean };
@@ -14,7 +14,11 @@ export default function Shop({ page }: { page: string }) {
   function login(name: string) {
     localStorage.setItem("demoUser", name);
     setUser(name);
-    setCart(name ? JSON.parse(localStorage.getItem(key(name)) || "[]") : []);
+    try {
+      const saved = name ? JSON.parse(localStorage.getItem(key(name)) || "[]") : [];
+      setCart(Array.isArray(saved) ? saved.filter(p => p && typeof p.title === "string" && Number.isFinite(p.price) && p.price >= 0) : []);
+    } catch { setCart([]); }
+    window.dispatchEvent(new Event("protechy:cart"));
   }
   useEffect(() => {
     const refresh = () => login(localStorage.getItem("demoUser") || "");
@@ -29,12 +33,13 @@ export default function Shop({ page }: { page: string }) {
       );
       if (!button) return;
       const p = programmes.find(
-        (p) => p.title === (button.dataset.add || button.dataset.offer),
-      )!;
+        (p) => p.id === (button.dataset.add || button.dataset.offer),
+      );
+      if (!p) return;
       const individual =
         button.closest("article")!.querySelector("select")?.selectedIndex === 1;
       const title =
-        p.title + (p.bundle ? "" : individual ? " · One-on-one" : " · Group");
+        (divisions.find(d => d.slug === p.slug)?.name || p.slug) + ": " + p.title + (individual ? " · One-on-one" : " · Group");
       setPending({
         offer: !!button.dataset.offer,
         item: {
@@ -52,6 +57,7 @@ export default function Shop({ page }: { page: string }) {
   function save(items: Item[]) {
     localStorage.setItem(key(user), JSON.stringify(items));
     setCart(items);
+    window.dispatchEvent(new Event("protechy:cart"));
   }
   function add(item: Item) {
     save([...cart, item]);
@@ -142,7 +148,7 @@ export default function Shop({ page }: { page: string }) {
                   )}
                 </>
               ) : (
-                <p>{status || "Your cart is empty."}</p>
+                <p role="status">{status || "Your cart is empty."}</p>
               )}
               <a href="/programmes">Browse programmes →</a>
             </>
@@ -199,7 +205,7 @@ export default function Shop({ page }: { page: string }) {
             </>
           ) : (
             <>
-              <p>{status}</p>
+              <p role="status">{status}</p>
               <a className="pill" href="/cart">
                 View cart
               </a>

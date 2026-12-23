@@ -1,10 +1,13 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import About from "../components/landing/About.astro";
-import Leadership from "../components/landing/Leadership.astro";
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBand from '../components/PageBand.astro';
+import About from '../components/landing/About.astro';
+import Leadership from '../components/landing/Leadership.astro';
+import Testimonial from '../components/landing/Testimonial.astro';
 ---
-
 <BaseLayout>
+  <PageBand title="About" highlight="PROTECHY" description="Learn Today. Build Tomorrow." />
   <About />
   <Leadership />
+  <Testimonial />
 </BaseLayout>

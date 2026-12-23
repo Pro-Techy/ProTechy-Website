@@ -1,10 +1,37 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Hero from "../components/programsPageComponents/Hero.astro";
-import Courses from "../components/programsPageComponents/Courses.astro";
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBand from '../components/PageBand.astro';
+import ProgrammeCard from '../components/ProgrammeCard.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import Shop from '../components/Shop';
+import {divisions, programmes, services} from '../data/programmes';
 ---
-
 <BaseLayout>
-  <Hero />
-  <Courses />
+  <PageBand title="Our" highlight="Programmes" description="Six divisions, one place. Pick a division, then enrol in a course or explore a package."/>
+  <section class="container catalog-section">
+    <div class="tabs" aria-label="Filter programmes">
+      <button class="pill small" aria-pressed="true" data-filter="all">All</button>
+      {divisions.map(d=><button class="pill small" aria-pressed="false" data-filter={d.slug}>{d.name}</button>)}
+    </div>
+    <div class="division-directory">
+      {divisions.map(d=><a class="division-card" data-directory={d.slug} href={'/'+d.slug}><h3>{d.name}</h3><p>{d.tagline}</p><span class="text-link">View all {d.slug==='consult'?'services':'courses & packages'} ⟶</span></a>)}
+    </div>
+    <h2 class="catalog-title">Explore packages and services</h2>
+    <div class="tiles">
+      {programmes.filter(p=>p.bundle).map(p=><ProgrammeCard programme={p} showDivision/>)}
+      {services.map(s=><ServiceCard {...s}/>)}
+    </div>
+    <p class="muted">Open a division to see all individual courses and age groups. Prices are for demonstration only.</p>
+    <Shop client:load page="division"/>
+  </section>
 </BaseLayout>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  buttons.forEach(button=>button.addEventListener('click', ()=>{
+    const selected=button.dataset.filter;
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    document.querySelectorAll<HTMLElement>('[data-division],[data-directory]').forEach(card=>{
+      card.hidden=selected!=='all' && (card.dataset.division || card.dataset.directory)!==selected;
+    });
+  }));
+</script>

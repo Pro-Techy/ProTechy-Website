@@ -1,0 +1,12 @@
+---
+interface Props { title: string; highlight?: string; description: string; back?: string; backLabel?: string; }
+const {title, highlight, description, back = '/', backLabel = 'Home'} = Astro.props;
+---
+<header class="page-band">
+  <div class="container">
+    <a class="back" href={back}>← {backLabel}</a>
+    <h1>{title} {highlight && <span>{highlight}</span>}</h1>
+    <img src="/about-line.avif" width="230" alt="" />
+    <p>{description}</p>
+  </div>
+</header>

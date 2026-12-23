@@ -1,16 +1,11 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Quest from "../components/Quest";
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBand from '../components/PageBand.astro';
+import Quest from '../components/Quest';
 ---
-
 <BaseLayout>
-  <section class="wrap">
-    <header class="banner">
-      <h1>Career Quest</h1>
-      <p>
-        Try three roles. Earn 50 XP per challenge and a badge for each pair.
-      </p>
-    </header>
+  <PageBand title="Career" highlight="Quest" description="Try a career before you choose it. Play, earn XP, and find what you enjoy." />
+  <section class="container catalog-section">
     <Quest client:load />
   </section>
 </BaseLayout>

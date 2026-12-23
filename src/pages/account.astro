@@ -1,11 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageBand from "../components/PageBand.astro";
 import Shop from "../components/Shop";
 ---
 
 <BaseLayout>
+  <PageBand title="Account" description="Access a demo profile and your saved cart on this device." />
   <section class="wrap">
-    <h1>Account</h1>
     <Shop page="account" client:load />
   </section>
 </BaseLayout>
