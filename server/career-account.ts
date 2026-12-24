@@ -104,5 +104,8 @@ export async function database(path:string,method="GET",body?:unknown,extra:Reco
   if(!e.service.startsWith("sb_secret_"))headers.Authorization="Bearer "+e.service;
   const r=await fetch(e.base+"/rest/v1/"+path,{method,headers,...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(8000),cache:"no-store"});
   if(!r.ok)throw Error("Database request failed (HTTP "+r.status+")");
-  return r.status===204?null:r.json();
+  if(r.status===204)return null;
+  const responseText=await r.text();
+  if(!responseText.trim())return null;
+  try{return JSON.parse(responseText)}catch{throw Error("Database returned an invalid response (HTTP "+r.status+")")}
 }
