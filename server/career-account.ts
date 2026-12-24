@@ -103,6 +103,6 @@ export async function database(path:string,method="GET",body?:unknown,extra:Reco
   // New sb_secret keys are API keys, not JWTs: Supabase requires them only in apikey.
   if(!e.service.startsWith("sb_secret_"))headers.Authorization="Bearer "+e.service;
   const r=await fetch(e.base+"/rest/v1/"+path,{method,headers,...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(8000),cache:"no-store"});
-  if(!r.ok)throw Error("Database request failed");
+  if(!r.ok)throw Error("Database request failed (HTTP "+r.status+")");
   return r.status===204?null:r.json();
 }
