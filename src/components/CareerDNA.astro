@@ -1,23 +1,10 @@
 ---
-import Chat from "./Chat";
 import CareerAssessment from "./CareerAssessment";
 ---
 <div class="dna-panel panel">
-  <div class="tabs">
-    <button class="pill" aria-pressed="true" data-mode="assessment">Career DNA test</button>
-    <button class="pill" aria-pressed="false" data-mode="mentor">Chat with a mentor</button>
-  </div>
   <div id="assessment"><CareerAssessment client:load /></div>
-  <div id="mentor" hidden><Chat client:load /></div>
   <div class="dna-quest">
     <div><h3>Career Quest</h3><p>Try a role through practical challenges, not just a description.</p></div>
     <a class="gold small" href="/quest">Play Career Quest</a>
   </div>
 </div>
-<script>
-  const modes = document.querySelectorAll<HTMLButtonElement>("[data-mode]");
-  modes.forEach(tab=>tab.onclick=()=>modes.forEach(item=>{
-    item.setAttribute("aria-pressed",String(item===tab));
-    document.getElementById(item.dataset.mode!)!.hidden=item!==tab;
-  }));
-</script>

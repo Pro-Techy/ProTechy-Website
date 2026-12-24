@@ -1,5 +1,5 @@
 export type Challenge = { k: "one" | "multi" | "order"; n?: number; sw?: number; code?: number; t: string; q: string; o: string[]; ok: number[]; fb: string };
-export type Quest = {n:string;ic:string;badge:string;family?:string;steps:Challenge[]};
+export type Quest = {n:string;ic:string;badge:string;steps:Challenge[]};
 export const quests: Record<string, Quest> = {
   "pm": {
     "n": "Product Management",
@@ -9,7 +9,7 @@ export const quests: Record<string, Quest> = {
       {
         "k": "multi",
         "n": 3,
-        "t": "Build your MVP",
+        "t": "Plan a first release",
         "q": "Your budget fits only 3 features. Pick the must-haves for the first version of a food-delivery app.",
         "o": [
           "Sign up",
@@ -24,7 +24,7 @@ export const quests: Record<string, Quest> = {
           1,
           2
         ],
-        "fb": "An MVP tests the core idea: people sign up, find food and pay. Nice-to-haves wait."
+        "fb": "A first release should test the core idea: people sign up, find food and pay. Nice-to-haves can wait."
       },
       {
         "k": "order",
@@ -165,29 +165,6 @@ export const quests: Record<string, Quest> = {
     ]
   }
 };
-
-// Build role-specific quests from the full Career DNA role catalogue.
-import {families, roles} from "./careers";
-const familyById = Object.fromEntries(families.map(f => [f.id, f]));
-const roleQuests: Record<string, Quest> = Object.fromEntries(roles.map(role => {
-  const family = familyById[role.family];
-  const alternatives = roles.filter(candidate => candidate.family === role.family && candidate.id !== role.id);
-  const distractors = (field: "task" | "challenge" | "project", fallback: string) =>
-    alternatives.map(candidate => candidate[field]).filter((value, index, all) => value !== role[field] && all.indexOf(value) === index).slice(0, 2).concat(fallback).slice(0, 2);
-  const makeChallenge = (title: string, prompt: string, correct: string, wrong: string[]): Challenge => ({
-    k: "one", t: title, q: prompt, o: [correct, ...wrong], ok: [0],
-    fb: `${role.name} work often involves: ${correct}. Try the project: ${role.project}.`
-  });
-  return [`role-${role.id}`, {
-    n: role.name, ic: family?.icon ?? "✨", badge: `${role.name} Explorer`, family: role.family,
-    steps: [
-      makeChallenge("Spot the role", `Which activity best matches a ${role.name}?`, role.task, distractors("task", "Organise a team lunch")),
-      makeChallenge("Try the real challenge", `A common ${role.name} challenge is to…`, role.challenge, distractors("challenge", "Choose a desk decoration")),
-      makeChallenge("Pick a first project", `Which project could help you explore ${role.name}?`, role.project, distractors("project", "Sort a personal playlist"))
-    ]
-  }];
-}));
-Object.assign(quests, roleQuests);
 
 export function scoreChallenge(challenge: Challenge, selected: number[]): number {
   if (challenge.k === "order") return Math.round(30 * challenge.ok.filter((item, i) => selected[i] === item).length / challenge.ok.length);

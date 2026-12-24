@@ -11,13 +11,30 @@ const status=()=>process.env.CAREER_DNA_AI_ENABLED==="true"&&!!process.env.OPENA
 function scope(userId:string,id:string){return table+"?id=eq."+id+"&user_id=eq."+encodeURIComponent(userId)}
 export async function GET(request:Request){
   const u=new URL(request.url),action=u.searchParams.get("action")||"session",enabled=configured(request);
-  if(action==="session"){return json({enabled,emailEnabled:enabled&&emailEnabled(),aiEnabled:enabled&&status(),account:enabled?await currentAccount(request):null,...(enabled&&googleClientId()?{googleButton:true}:{})})}
+  if(action==="session"){
+    const paystack=process.env.PAYSTACK_SECRET_KEY||"";
+    const paymentsEnabled=!!paystack&&(!paystack.startsWith("sk_live_")||process.env.PAYSTACK_LIVE_ENABLED==="true");
+    return json({
+      enabled,
+      emailEnabled:enabled&&emailEnabled(),
+      aiEnabled:enabled&&status(),
+      paymentsEnabled:enabled&&paymentsEnabled,
+      account:enabled?await currentAccount(request):null,
+      ...(enabled&&googleClientId()?{googleButton:true}:{})
+    });
+  }
   if(!enabled)return json({error:"Career DNA accounts are not configured for this website."},503);
   if(action==="login")return startAuth(request);
   if(action==="google-nonce")return googleClientId()?googleNonce():json({error:"Google sign-in button is not configured."},503);
   if(action==="callback")return callback(request);
   const user=await currentAccount(request);
   if(!user)return json({error:"Sign in with Google to continue."},401);
+  if(action==="purchases"){
+    try{
+      const params=new URLSearchParams({select:"reference,items,amount_kobo,currency,status,paid_at,created_at",user_id:"eq."+user.id,status:"eq.paid",order:"paid_at.desc",limit:"100"});
+      return json({purchases:await database("course_orders?"+params)});
+    }catch{return json({error:"Your purchased courses could not be loaded."},502)}
+  }
   if(action!=="mine"&&action!=="admin")return json({error:"Unknown action."},404);
   if(action==="admin"&&!user.admin)return json({error:"Admin access required."},403);
   const offset=Number(u.searchParams.get("offset")||0);

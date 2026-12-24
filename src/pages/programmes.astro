@@ -21,7 +21,7 @@ import {divisions, programmes, services} from '../data/programmes';
       {programmes.filter(p=>p.bundle).map(p=><ProgrammeCard programme={p} showDivision/>)}
       {services.map(s=><ServiceCard {...s}/>)}
     </div>
-    <p class="muted">Open a division to see all individual courses and age groups. Prices are for demonstration only.</p>
+    <p class="muted">Open a division to see courses, programme details and current fees. Payments are processed securely through Paystack.</p>
     <Shop client:load page="division"/>
   </section>
 </BaseLayout>
