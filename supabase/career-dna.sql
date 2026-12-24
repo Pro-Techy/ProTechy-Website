@@ -59,3 +59,21 @@ end;
 $$;
 revoke all on function public.submit_career_dna(jsonb) from public, anon, authenticated;
 grant execute on function public.submit_career_dna(jsonb) to service_role;
+
+-- Paid course orders are written and fulfilled only by the authenticated server.
+create table if not exists public.course_orders (
+  reference text primary key check (length(reference) between 12 and 80),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  email text not null,
+  items jsonb not null check (jsonb_typeof(items) = 'array'),
+  amount_kobo bigint not null check (amount_kobo > 0),
+  currency text not null check (currency = 'NGN'),
+  status text not null check (status in ('pending','paid','failed')),
+  paystack_transaction_id bigint,
+  created_at timestamptz not null default now(),
+  paid_at timestamptz
+);
+create index if not exists course_orders_user_paid on public.course_orders(user_id, paid_at desc) where status = 'paid';
+alter table public.course_orders enable row level security;
+revoke all on public.course_orders from public, anon, authenticated;
+grant select, insert, update on public.course_orders to service_role;
