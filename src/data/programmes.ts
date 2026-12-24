@@ -1,4 +1,4 @@
-/* Sample catalogue from the ProTechy design demo; confirm before production. */
+/* Course catalogue and NGN fees. Server checkout recalculates every order from this source. */
 export const divisions = [
   {
     "slug": "finkids",
@@ -48,15 +48,6 @@ export const divisions = [
 
 export const pricing = {
   privateMultiplier: 1.6,
-  minBid: 80,
-  step: 5,
-  minOffer: 50,
-  maxOffer: 100,
-  instalments: [1, 2, 3, 4],
-  team: [
-    { name: "Ada", margin: 0 },
-    { name: "Tobi", margin: 5 },
-  ],
 };
 export const money = (price: number) => "₦" + price.toLocaleString("en-NG");
 
@@ -601,18 +592,3 @@ export const services = [
 ];
 
 export type Programme = (typeof programmes)[number];
-export function bids(price: number, percent: number) {
-  if (percent < pricing.minBid || percent > pricing.maxOffer) return [];
-  return pricing.team.map(({ name, margin }) => ({
-    name,
-    bid: Math.round(
-      (price * Math.min(percent + margin, pricing.maxOffer)) / 100,
-    ),
-  }));
-}
-export function schedule(total: number, parts: number) {
-  const payment = Math.floor(total / parts);
-  return Array.from({ length: parts }, (_, i) =>
-    i === 0 ? total - payment * (parts - 1) : payment,
-  );
-}
