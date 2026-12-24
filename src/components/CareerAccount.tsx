@@ -1,9 +1,9 @@
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import type {Answer} from "../data/careers";
 import type {CareerReport} from "../../server/career-report";
 const api="/api/career-account";
 type Account={id:string;email:string;name:string;admin:boolean};
-type Session={enabled:boolean;emailEnabled:boolean;aiEnabled:boolean;account:Account|null};
+type Session={enabled:boolean;emailEnabled:boolean;aiEnabled:boolean;account:Account|null;googleButton?:boolean};
 type Record={id:string;email:string;name:string;stage:string;report:CareerReport;ai_requested:boolean;email_status:"not_requested"|"pending"|"accepted"|"failed";followup_allowed:boolean;created_at:string};
 const unavailable:Session={enabled:false,emailEnabled:false,aiEnabled:false,account:null};
 export const draftKey="protechy-career-dna-oauth-draft";
@@ -25,6 +25,34 @@ function GoogleButton({onClick}:{onClick:()=>void}){
   return <button className="google-signin" onClick={onClick} type="button"><span className="google-g" aria-hidden="true">G</span>Continue with Google</button>
 }
 function signIn(next:string){window.location.assign(api+"?action=login&next="+encodeURIComponent(next))}
+let gsiScript:Promise<void>|null=null;
+function loadGoogleScript(){
+  gsiScript??=new Promise<void>((resolve,reject)=>{const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=()=>resolve();s.onerror=()=>{gsiScript=null;reject(Error("Google sign-in could not load."))};document.head.appendChild(s)});
+  return gsiScript;
+}
+// Google's own button runs on this page, so the account chooser names ProTechy's site instead of the Supabase project.
+function GoogleSignIn({session,next,onBeforeSignIn}:{session:Session;next:"/find"|"/account"|"/career-admin";onBeforeSignIn?:()=>boolean}){
+  const container=useRef<HTMLDivElement>(null),[error,setError]=useState(""),[fallback,setFallback]=useState(!session.googleButton);
+  const before=useRef(onBeforeSignIn);before.current=onBeforeSignIn;
+  useEffect(()=>{
+    if(!session.googleButton)return;
+    let active=true;
+    Promise.all([call("action=google-nonce"),loadGoogleScript()]).then(([{clientId,nonce}])=>{
+      const google=(window as any).google;
+      if(!active||!container.current||!google?.accounts?.id)return;
+      google.accounts.id.initialize({client_id:clientId,nonce,ux_mode:"popup",context:"signin",use_fedcm_for_button:true,callback:async({credential}:{credential:string})=>{
+        setError("");
+        if(before.current&&!before.current())return;
+        try{await call("action=google",{credential});window.location.assign(next+"?auth=success")}
+        catch(e){setError(e instanceof Error?e.message:"Google sign-in could not be completed. Please try again.")}
+      }});
+      google.accounts.id.renderButton(container.current,{type:"standard",theme:"outline",size:"large",shape:"pill",text:"continue_with",logo_alignment:"left",width:260});
+    }).catch(()=>{if(active)setFallback(true)});
+    return()=>{active=false};
+  },[session.googleButton,next]);
+  if(fallback)return <GoogleButton onClick={()=>{if(!before.current||before.current())signIn(next)}}/>;
+  return <><div ref={container} className="google-gsi" aria-label="Continue with Google"/><ErrorMessage error={error}/></>;
+}
 function ErrorMessage({error}:{error:string}){return error?<p className="career-error" role="alert">{error}</p>:null}
 function ReportContent({report,transcript=false}:{report:CareerReport;transcript?:boolean}){
   return <div className="saved-report">
@@ -42,7 +70,7 @@ export function SaveCareerReport({answers,school}:{answers:Answer[];school:boole
   const session=useAccount();
   const [saveConsent,setSaveConsent]=useState(false),[emailConsent,setEmailConsent]=useState(true),[aiConsent,setAIConsent]=useState(false),[followupConsent,setFollowupConsent]=useState(false);
   const [record,setRecord]=useState<Record|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[duplicate,setDuplicate]=useState(false);
-  function login(){try{sessionStorage.setItem(draftKey,JSON.stringify(answers));signIn("/find")}catch{setError("This browser cannot preserve your assessment during sign-in. Enable session storage and try again.")}}
+  function keepDraft(){try{sessionStorage.setItem(draftKey,JSON.stringify(answers));return true}catch{setError("This browser cannot preserve your assessment during sign-in. Enable session storage and try again.");return false}}
   async function save(){
     if(!session?.account||!saveConsent||busy)return;
     setBusy(true);setError("");
@@ -56,7 +84,7 @@ export function SaveCareerReport({answers,school}:{answers:Answer[];school:boole
      session===null?<p role="status">Checking account availability…</p>:
      !session.enabled?<p className="muted">Account services are not configured for this website yet. You can still complete Career DNA and view your results here.</p>:
      record?<><div className="career-success" role="status"><strong>{duplicate?"This assessment is already saved":"Your report is saved"}</strong><p>{delivery(record.email_status)}{record.email_status==="accepted"?" to "+record.email:"."}</p>{record.ai_requested&&!record.report.ai&&<p>AI was unavailable; your answer-based report was saved instead.</p>}{duplicate&&<p>The original report and delivery choice are retained to avoid duplicate submissions.</p>}</div>{record.email_status==="failed"&&<p className="muted">Visit your account to read the report online. Contact ProTechy support if you need help with delivery.</p>}<a className="outline" href="/account">View my saved reports →</a>{record.report.ai&&<details className="dna-directory-item"><summary>Read your saved personalised AI report</summary><ReportContent report={record.report}/></details>}</>:
-      !session.account?<><p>Use your verified Google email. Your answers remain on this device until you explicitly choose to save them.</p><GoogleButton onClick={login}/></>:
+      !session.account?<><p>Use your verified Google email. Your answers remain on this device until you explicitly choose to save them.</p><GoogleSignIn session={session} next="/find" onBeforeSignIn={keepDraft}/></>:
       <><div className="career-signed"><strong>{session.account.name||"Google account"}</strong><span>{session.account.email}</span><a href="/account">Manage account</a></div>
         <label className="dna-consent"><input type="checkbox" checked={saveConsent} onChange={e=>setSaveConsent(e.target.checked)} disabled={busy}/><span>I am 18 or older and agree to let ProTechy store this assessment and report with my Google account. <a href="/privacy" target="_blank" rel="noreferrer">Privacy notice</a></span></label>
         {session.emailEnabled?<label className="dna-consent"><input type="checkbox" checked={emailConsent} onChange={e=>setEmailConsent(e.target.checked)} disabled={busy}/><span>Email the report and my answers to my verified Google address.</span></label>:<p className="muted">Email is not configured yet; you can still save and access your report online.</p>}
@@ -74,7 +102,7 @@ function AccountHeader({session,admin=false}:{session:Session|null;admin?:boolea
   async function logout(){try{await call("action=logout",{});sessionStorage.removeItem(draftKey);window.location.assign("/account")}catch(e){setError(e instanceof Error?e.message:"Sign out failed.")}}
   return <article className="panel career-account-panel">
     <h2>{admin?"Team access":"Your ProTechy account"}</h2>
-    {!session?<p role="status">Checking account…</p>:!session.enabled?<p>Account services are not configured for this website yet. Please try again later.</p>:!session.account?<><p>{admin?"Sign in with your approved ProTechy admin Google account.":"Sign in with Google to access your profile and saved Career DNA reports."}</p><label className="dna-consent"><input type="checkbox" checked={adult} onChange={e=>setAdult(e.target.checked)}/><span>I am 18 or older.</span></label><div className={!adult?"career-google-disabled":undefined}><button className="google-signin" disabled={!adult} onClick={()=>signIn(admin?"/career-admin":"/account")}><span className="google-g" aria-hidden="true">G</span>Continue with Google</button></div></>:<>
+    {!session?<p role="status">Checking account…</p>:!session.enabled?<p>Account services are not configured for this website yet. Please try again later.</p>:!session.account?<><p>{admin?"Sign in with your approved ProTechy admin Google account.":"Sign in with Google to access your profile and saved Career DNA reports."}</p><label className="dna-consent"><input type="checkbox" checked={adult} onChange={e=>setAdult(e.target.checked)}/><span>I am 18 or older.</span></label>{adult?<GoogleSignIn session={session} next={admin?"/career-admin":"/account"}/>:<div className="career-google-disabled"><button className="google-signin" disabled><span className="google-g" aria-hidden="true">G</span>Continue with Google</button></div>}</>:<>
       <div className="career-signed"><strong>{session.account.name||"Google account"}</strong><span>{session.account.email}</span></div><div className="actions">{session.account.admin&&!admin&&<a className="pill" href="/career-admin">Career DNA responses</a>}<button className="outline" onClick={logout}>Sign out</button></div>
     </>}
     <ErrorMessage error={error}/>
