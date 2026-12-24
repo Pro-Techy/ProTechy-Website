@@ -283,6 +283,7 @@ progress::-moz-progress-bar{background:var(--y);border-radius:99px}
 .career-save .pill{width:fit-content}
 .google-signin{font:inherit;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 18px;border:1px solid #d7d4dc;border-radius:10px;background:#fff;color:#292536;width:fit-content;min-height:46px}
 .google-signin:hover:not(:disabled){border-color:#7945db;box-shadow:0 2px 8px #5929c621}
+.google-gsi{min-height:44px;width:fit-content}
 .google-g{font-size:22px;font-weight:700;line-height:1;color:#4285f4}
 .career-signed{display:grid;gap:3px;padding:12px;background:#fff;border:1px solid var(--ln);border-radius:12px;overflow-wrap:anywhere}
 .career-signed span,.career-signed a{font-size:13px}
