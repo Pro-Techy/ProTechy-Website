@@ -1,218 +1,78 @@
-import { useEffect, useState, useRef } from "react";
-import { schedule, money, pricing, programmes, divisions } from "../data/programmes";
-import Negotiation from "./Negotiation";
-type Item = { title: string; price: number };
-type Action = { item: Item; offer: boolean };
-const key = (user: string) => "cart:" + user;
-export default function Shop({ page }: { page: string }) {
-  const [user, setUser] = useState("");
-  const [cart, setCart] = useState<Item[]>([]);
-  const [pending, setPending] = useState<Action>();
-  const [status, setStatus] = useState("");
-  const [parts, setParts] = useState(1);
-  const sheet = useRef<HTMLDialogElement>(null);
-  function login(name: string) {
-    localStorage.setItem("demoUser", name);
-    setUser(name);
-    try {
-      const saved = name ? JSON.parse(localStorage.getItem(key(name)) || "[]") : [];
-      setCart(Array.isArray(saved) ? saved.filter(p => p && typeof p.title === "string" && Number.isFinite(p.price) && p.price >= 0) : []);
-    } catch { setCart([]); }
-    window.dispatchEvent(new Event("protechy:cart"));
-  }
-  useEffect(() => {
-    const refresh = () => login(localStorage.getItem("demoUser") || "");
-    refresh();
-    window.addEventListener("pageshow", refresh);
-    return () => window.removeEventListener("pageshow", refresh);
-  }, []);
-  useEffect(() => {
-    function select(e: MouseEvent) {
-      const button = (e.target as Element).closest<HTMLElement>(
-        "[data-add],[data-offer]",
-      );
-      if (!button) return;
-      const p = programmes.find(
-        (p) => p.id === (button.dataset.add || button.dataset.offer),
-      );
-      if (!p) return;
-      const individual =
-        button.closest("article")!.querySelector("select")?.selectedIndex === 1;
-      const title =
-        (divisions.find(d => d.slug === p.slug)?.name || p.slug) + ": " + p.title + (individual ? " · One-on-one" : " · Group");
-      setPending({
-        offer: !!button.dataset.offer,
-        item: {
-          title,
-          price: Math.round(
-            p.price * (individual ? pricing.privateMultiplier : 1),
-          ),
-        },
-      });
-      sheet.current?.showModal();
+import {useEffect,useState} from "react";
+import {money,pricing,programmes,divisions} from "../data/programmes";
+
+type Item={id:string;title:string;price:number;individual:boolean;division:string};
+type Session={enabled:boolean;paymentsEnabled:boolean;account:{email:string;name:string}|null};
+const cartKey="protechy-course-cart";
+const productItem=(id:string,individual:boolean):Item|null=>{
+  const product=programmes.find(p=>p.id===id);if(!product)return null;
+  return {id,title:product.title,price:Math.round(product.price*(individual?pricing.privateMultiplier:1)),individual,division:divisions.find(d=>d.slug===product.slug)?.name||product.slug};
+};
+function readCart():Item[]{
+  try{const raw=JSON.parse(localStorage.getItem(cartKey)||"[]");return Array.isArray(raw)?raw.map(v=>productItem(v?.id, v?.individual===true)).filter((v):v is Item=>!!v).slice(0,20):[]}catch{return []}
+}
+async function api(path:string,body?:unknown){
+  const response=await fetch(path,{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json",...(body?{"Content-Type":"application/json"}:{})},...(body?{method:"POST",body:JSON.stringify(body)}:{})});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"The request could not be completed.");return data;
+}
+function signIn(){window.location.assign("/api/career-account?action=login&next=%2Fcheckout")}
+export default function Shop({page}:{page:string}){
+  const [cart,setCart]=useState<Item[]>([]),[status,setStatus]=useState(""),[session,setSession]=useState<Session|null>(null),[busy,setBusy]=useState(false),[adult,setAdult]=useState(false);
+  const total=cart.reduce((sum,item)=>sum+item.price,0);
+  function save(items:Item[]){setCart(items);localStorage.setItem(cartKey,JSON.stringify(items.map(({id,individual})=>({id,individual}))));window.dispatchEvent(new Event("protechy:cart"))}
+  useEffect(()=>{
+    const refresh=()=>setCart(readCart());refresh();window.addEventListener("pageshow",refresh);window.addEventListener("storage",refresh);return()=>{window.removeEventListener("pageshow",refresh);window.removeEventListener("storage",refresh)};
+  },[]);
+  useEffect(()=>{
+    if(page==="division")return;
+    api("/api/career-account?action=session").then(data=>setSession(data)).catch(()=>setSession({enabled:false,paymentsEnabled:false,account:null}));
+  },[page]);
+  useEffect(()=>{
+    function select(event:MouseEvent){
+      const button=(event.target as Element).closest<HTMLElement>("[data-add]");if(!button)return;
+      const individual=button.closest("article")?.querySelector<HTMLSelectElement>("[data-learning-mode]")?.selectedIndex===1;
+      const item=productItem(button.dataset.add||"",individual);if(!item)return;
+      const current=readCart();if(current.length>=20){setStatus("Your cart can hold up to 20 courses.");return}
+      save([...current,item]);setStatus(item.title+" added to your cart.");
     }
-    document.addEventListener("click", select);
-    return () => document.removeEventListener("click", select);
-  }, []);
-  function save(items: Item[]) {
-    localStorage.setItem(key(user), JSON.stringify(items));
-    setCart(items);
-    window.dispatchEvent(new Event("protechy:cart"));
+    document.addEventListener("click",select);return()=>document.removeEventListener("click",select);
+  },[]);
+  useEffect(()=>{
+    if(page!=="checkout")return;
+    const reference=new URLSearchParams(location.search).get("reference");if(!reference)return;
+    let active=true;setBusy(true);setStatus("Checking your payment with Paystack…");
+    api("/api/paystack?action=verify&reference="+encodeURIComponent(reference)).then(data=>{
+      if(!active)return;
+      if(data.paid){save([]);setStatus("Payment confirmed. Your courses are now in your account.")}
+      else setStatus(data.message||"Payment is not confirmed yet. Your account will update when Paystack confirms it.");
+    }).catch(error=>{if(active)setStatus(error.message||"Payment verification is temporarily unavailable. Check your account again shortly.")}).finally(()=>{if(active)setBusy(false)});
+    return()=>{active=false};
+  },[page]);
+  async function checkout(){
+    if(!adult){setStatus("Confirm that you are an adult learner or an authorised parent or guardian before continuing.");return}
+    if(!session?.enabled){setStatus("Account sign-in is not configured for this website yet.");return}
+    if(!session.account){signIn();return}
+    if(!cart.length||busy)return;
+    setBusy(true);setStatus("");
+    try{const data=await api("/api/paystack?action=initialize",{items:cart.map(item=>({id:item.id,individual:item.individual}))});if(typeof data.authorization_url!=="string")throw new Error("Paystack checkout could not be opened.");window.location.assign(data.authorization_url)}
+    catch(error){setStatus(error instanceof Error?error.message:"Checkout could not be started. Please try again.");setBusy(false)}
   }
-  function add(item: Item) {
-    save([...cart, item]);
-    setStatus(item.title + " added to cart.");
-    setPending(undefined);
-  }
-  useEffect(() => {
-    if (user && pending && !pending.offer) add(pending.item);
-  }, [pending, user]);
-  const total = cart.reduce((sum, p) => sum + p.price, 0);
-  const payments = schedule(total, parts);
-  return (
-    <>
-      {page !== "division" && (
-        <article className="panel">
-          <p>
-            {user
-              ? "Demo account · " + user
-              : "Sign in to access your cart on this device."}
-          </p>
-          {!user ? (
-            <button className="pill" onClick={() => sheet.current?.showModal()}>
-              Sign in
-            </button>
-          ) : page === "account" ? (
-            <>
-              <a className="pill" href="/cart">
-                View cart ({cart.length})
-              </a>
-              <button className="outline" onClick={() => login("")}>
-                Sign out
-              </button>
-            </>
-          ) : (
-            <>
-              {cart.map((p, i) => (
-                <div className="row line" key={i}>
-                  {p.title} · {money(p.price)}{" "}
-                  <button
-                    className="outline"
-                    onClick={() => save(cart.filter((_, j) => j !== i))}
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-              {cart.length ? (
-                <>
-                  <h2>Total {money(total)}</h2>
-                  {page === "cart" ? (
-                    <a className="pill" href="/checkout">
-                      Checkout
-                    </a>
-                  ) : (
-                    <>
-                      <label>
-                        Payment plan{" "}
-                        <select
-                          value={parts}
-                          onChange={(e) => setParts(+e.target.value)}
-                        >
-                          {pricing.instalments.map((n) => (
-                            <option key={n} value={n}>
-                              {n === 1 ? "Pay in full" : n + " instalments"}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <ol>
-                        {payments.map((payment, i) => (
-                          <li key={i}>
-                            Payment {i + 1} · {money(payment)}
-                          </li>
-                        ))}
-                      </ol>
-                      <button
-                        className="pill"
-                        onClick={() => {
-                          save([]);
-                          setStatus(
-                            "Demo order confirmed. No payment was taken.",
-                          );
-                        }}
-                      >
-                        Confirm demo order
-                      </button>
-                    </>
-                  )}
-                </>
-              ) : (
-                <p role="status">{status || "Your cart is empty."}</p>
-              )}
-              <a href="/programmes">Browse programmes →</a>
-            </>
-          )}
-        </article>
-      )}
-      <dialog
-        aria-label="Enrolment"
-        ref={sheet}
-        onClose={() => {
-          setPending(undefined);
-          setStatus("");
-        }}
-      >
-        <div className="panel">
-          <button className="outline" onClick={() => sheet.current?.close()}>
-            Close ×
-          </button>
-          {!user ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const name = String(new FormData(e.currentTarget).get("alias"))
-                  .trim()
-                  .toLowerCase();
-                if (name) {
-                  login(name);
-                  if (!pending) sheet.current?.close();
-                }
-              }}
-            >
-              <h2>Sign in</h2>
-              <p>
-                Use a demo nickname. Profiles are shared on this device. Parents
-                should sign in for children.
-              </p>
-              <input
-                name="alias"
-                required
-                maxLength={30}
-                pattern=".*\S.*"
-                aria-label="Demo nickname"
-                placeholder="Demo nickname"
-              />
-              <button className="pill">Continue</button>
-            </form>
-          ) : pending?.offer ? (
-            <>
-              <h2>{pending.item.title}</h2>
-              <Negotiation
-                price={pending.item.price}
-                accept={(price) => add({ ...pending.item, price })}
-              />
-            </>
-          ) : (
-            <>
-              <p role="status">{status}</p>
-              <a className="pill" href="/cart">
-                View cart
-              </a>
-            </>
-          )}
-        </div>
-      </dialog>
-    </>
-  );
+  if(page==="division")return <p className="muted" role="status">{status}{status&&<> · <a href="/cart">View cart ({cart.length})</a></>}</p>;
+  return <article className="panel shop-panel">
+    {page==="checkout"&&<><h2>Secure checkout</h2><p className="muted">Payments are processed securely by Paystack. Your purchase is added to your account after payment is verified.</p></>}
+    {page==="cart"&&<h2>Your course cart</h2>}
+    {cart.length? <>
+      {cart.map((item,index)=><div className="row line" key={item.id+"-"+index}><span><strong>{item.title}</strong><br/><small>{item.division} · {item.individual?"One-on-one mentorship":"Group class"}</small></span><strong>{money(item.price)}</strong><button className="outline small" onClick={()=>save(cart.filter((_,i)=>i!==index))}>Remove</button></div>)}
+      <h2>Total {money(total)}</h2>
+      {page==="cart"?<a className="pill" href="/checkout">Continue to checkout</a>:<>
+        {session?.account&&<p>Paying as <strong>{session.account.email}</strong></p>}
+        <label className="dna-consent"><input type="checkbox" checked={adult} onChange={event=>setAdult(event.target.checked)}/><span>I am an adult learner or the parent/guardian authorised to pay for this enrolment.</span></label>
+        {!session?<p role="status">Checking account availability…</p>:!session.enabled?<p role="alert">Account setup is incomplete. Online checkout is unavailable until Google sign-in and Supabase are configured.</p>:!session.account?<button className="google-signin" onClick={signIn} type="button"><span className="google-g" aria-hidden="true">G</span>Sign in with Google to continue</button>:!session.paymentsEnabled?<p role="alert">Paystack checkout is not configured for this site yet.</p>:null}
+        <button className="pill" disabled={!session?.account||!session.paymentsEnabled||!adult||busy} onClick={checkout}>{busy?"Opening secure checkout…":"Pay securely with Paystack"}</button>
+      </>}
+    </>:<p>Your cart is empty. <a href="/programmes">Browse courses and programmes →</a></p>}
+    {status&&<p role="status" className="career-error">{status}</p>}
+    {page==="checkout"&&<p className="muted">Payment is confirmed by the server before a purchase appears in your account. Returning from checkout alone does not count as payment.</p>}
+    {page==="cart"&&status&&<p role="status">{status}</p>}
+  </article>;
 }
