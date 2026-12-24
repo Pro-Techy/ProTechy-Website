@@ -117,14 +117,23 @@ export async function POST(request:Request){
   const reference="pt_"+randomUUID().replaceAll("-","");
   try{
     await database(table,"POST",{reference,user_id:user.id,email:user.email,items:normalized,amount_kobo:amountKobo,currency:"NGN",status:"pending"},{Prefer:"return=minimal"});
+  }catch(error){
+    console.error("[paystack] Supabase order insert failed",error instanceof Error?error.message:"Unknown error");
+    return json({error:"Supabase could not save this order. Check the course_orders table and server key in the Production Supabase settings."},502);
+  }
+  try{
     const response=await fetch("https://api.paystack.co/transaction/initialize",{
       method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json",Accept:"application/json"},
       body:JSON.stringify({email:user.email,amount:amountKobo,currency:"NGN",reference,callback_url:env().origin+"/checkout?reference="+encodeURIComponent(reference),metadata:{order_reference:reference}}),signal:AbortSignal.timeout(12000),cache:"no-store"
     });
     const result=await response.json();
-    if(!response.ok||result?.status!==true||typeof result?.data?.authorization_url!=="string")throw Error("Paystack did not create a checkout session.");
+    if(!response.ok||result?.status!==true||typeof result?.data?.authorization_url!=="string"){
+      console.error("[paystack] Paystack initialization rejected",{httpStatus:response.status,providerMessage:typeof result?.message==="string"?result.message:"No provider message"});
+      return json({error:"Paystack rejected checkout. Check the Production PAYSTACK_SECRET_KEY and its test/live mode."},502);
+    }
     return json({authorization_url:result.data.authorization_url,reference});
-  }catch{
-    return json({error:"Could not start checkout. Please try again or contact ProTechy."},502);
+  }catch(error){
+    console.error("[paystack] Paystack initialization request failed",error instanceof Error?error.message:"Unknown error");
+    return json({error:"The site could not reach Paystack. Check the latest Vercel Runtime Logs."},502);
   }
 }
