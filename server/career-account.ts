@@ -4,8 +4,8 @@ export function json(data:unknown,status=200,headers:HeadersInit={}){return new 
 export const env=()=>({
   origin:process.env.CAREER_DNA_SITE_ORIGIN?.replace(/\/$/,"")||"",
   base:process.env.SUPABASE_URL?.replace(/\/$/,"")||"",
-  anon:process.env.SUPABASE_ANON_KEY||"",
-  service:process.env.SUPABASE_SERVICE_ROLE_KEY||"",
+  anon:process.env.SUPABASE_PUBLISHABLE_KEY||process.env.SUPABASE_ANON_KEY||"",
+  service:process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||"",
   resend:process.env.RESEND_API_KEY||"",
   from:process.env.CAREER_DNA_FROM_EMAIL||""
 });
@@ -18,7 +18,7 @@ export const adminEmails=()=>new Set((process.env.CAREER_DNA_ADMIN_EMAILS||"").s
 export const sessionCookie="__Host-pt-session", verifierCookie="__Host-pt-verifier", returnCookie="__Host-pt-return";
 export function cookie(request:Request,name:string){return request.headers.get("cookie")?.split(";").map(x=>x.trim()).find(x=>x.startsWith(name+"="))?.slice(name.length+1)||""}
 function setCookie(name:string,value:string,maxAge:number){return name+"="+value+"; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age="+maxAge}
-function destination(value:string|null){return value==="/find"?"/find":value==="/career-admin"?"/career-admin":"/account"}
+function destination(value:string|null){return value==="/find"?"/find":value==="/career-admin"?"/career-admin":value==="/checkout"?"/checkout":"/account"}
 function redirect(location:string,cookies:string[]=[]){const headers=new Headers({...noCache,Location:location});for(const c of cookies)headers.append("Set-Cookie",c);return new Response(null,{status:303,headers})}
 export function startAuth(request:Request){
   const e=env(),returnTo=destination(new URL(request.url).searchParams.get("next"));
@@ -72,7 +72,10 @@ export async function requestJson(request:Request){
 }
 export async function database(path:string,method="GET",body?:unknown,extra:Record<string,string>={}){
   const e=env();
-  const r=await fetch(e.base+"/rest/v1/"+path,{method,headers:{apikey:e.service,Authorization:"Bearer "+e.service,"Content-Type":"application/json",...extra},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(8000),cache:"no-store"});
+  const headers:Record<string,string>={apikey:e.service,"Content-Type":"application/json",...extra};
+  // New sb_secret keys are API keys, not JWTs: Supabase requires them only in apikey.
+  if(!e.service.startsWith("sb_secret_"))headers.Authorization="Bearer "+e.service;
+  const r=await fetch(e.base+"/rest/v1/"+path,{method,headers,...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(8000),cache:"no-store"});
   if(!r.ok)throw Error("Database request failed");
   return r.status===204?null:r.json();
 }
