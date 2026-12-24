@@ -27,7 +27,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="demo">Demo preview: sample content, sample prices, no real payments</div>
   <header class="site-header">
     <div class="container">
       <div class="header-top">
@@ -58,9 +57,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     function refreshHeader() {
       let name = '', count = 0;
       try {
-        name = localStorage.getItem('demoUser') || '';
-        const cart = JSON.parse(localStorage.getItem('cart:' + name) || '[]');
-        count = name && Array.isArray(cart) ? cart.length : 0;
+        const cart = JSON.parse(localStorage.getItem('protechy-course-cart') || '[]');
+        count = Array.isArray(cart) ? cart.length : 0;
       } catch {}
       const cartLabel = document.querySelector('[data-cart-count]');
       if (cartLabel) cartLabel.textContent = 'Cart (' + count + ')';
