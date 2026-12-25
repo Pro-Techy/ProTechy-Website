@@ -25,24 +25,27 @@ const divisionNames: Record<string,string> = {finkids:'Finkids', techkids:'Tech 
   </label>
   <div class="course-actions">
     <button class="pill" data-add={p.id}>Add to cart</button>
-    <button class="outline" type="button" data-quote={p.id}>Request custom price</button>
+    <button class="outline" type="button" data-negotiate={p.id}>Negotiate price</button>
   </div>
 </article>
 <script>
   import {money} from '../data/programmes';
+  const cartKey='protechy-course-cart';
   document.querySelectorAll<HTMLSelectElement>('[data-learning-mode]').forEach(select => {
     select.addEventListener('change', () => {
       const price = select.closest('article')?.querySelector<HTMLElement>('[data-price]');
       if (price) price.textContent = money(Math.round(Number(price.dataset.price) * Number(select.value)));
     });
   });
-  document.querySelectorAll<HTMLButtonElement>('[data-quote]').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll<HTMLButtonElement>('[data-negotiate]').forEach(button=>button.addEventListener('click',()=>{
     const card=button.closest('article');if(!card)return;
-    const title=card.querySelector('h3')?.textContent?.trim()||'course';
-    const price=card.querySelector<HTMLElement>('[data-price]')?.textContent?.trim()||'';
-    const mode=card.querySelector<HTMLSelectElement>('[data-learning-mode]')?.selectedOptions[0]?.textContent?.trim()||'Group class';
-    const subject=encodeURIComponent('Custom course quote: '+title);
-    const body=encodeURIComponent(`Hello ProTechy,\n\nI would like to discuss a custom price for ${title}.\nLearning mode: ${mode}\nListed price: ${price}\n\nPlease let me know what options may be available.\n\nThank you.`);
-    window.location.href=`mailto:protechyx@gmail.com?subject=${subject}&body=${body}`;
+    const individual=card.querySelector<HTMLSelectElement>('[data-learning-mode]')?.selectedIndex===1;
+    let cart:Array<{id:string;individual:boolean}>=[];
+    try{const saved=JSON.parse(localStorage.getItem(cartKey)||'[]');if(Array.isArray(saved))cart=saved.filter(item=>item&&typeof item.id==='string').slice(0,20)}catch{}
+    if(cart.length>=20){window.location.assign('/cart');return}
+    cart.push({id:button.dataset.negotiate||'',individual});
+    localStorage.setItem(cartKey,JSON.stringify(cart));
+    window.dispatchEvent(new Event('protechy:cart'));
+    window.location.assign('/checkout');
   }));
 </script>
