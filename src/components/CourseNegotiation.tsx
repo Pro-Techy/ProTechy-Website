@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {money} from "../data/programmes";
 export type PriceOffer={id:string;items:Array<{id:string;individual:boolean}>;list_amount_kobo:number;offered_amount_kobo:number;counter_amount_kobo:number|null;approved_amount_kobo:number|null;status:"pending"|"countered"|"approved"|"rejected";reason:string;admin_note:string|null;created_at:string;expires_at:string|null};
 type Item={id:string;individual:boolean};
@@ -7,7 +7,9 @@ async function send(action:string,payload:unknown){
   const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||"The request could not be completed.");return data;
 }
 export default function CourseNegotiation({items,total,enabled,account,offer,onChange}:{items:Item[];total:number;enabled:boolean;account:boolean;offer:PriceOffer|null;onChange:(offer:PriceOffer)=>void}){
-  const [amount,setAmount]=useState(""),[reason,setReason]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
+  const [amount,setAmount]=useState(Math.max(1000,total-1000)),[reason,setReason]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
+  const minimum=1000,maximum=Math.max(minimum,total-1);
+  useEffect(()=>setAmount(Math.min(maximum,Math.max(minimum,total-1000))),[total]);
   const locked=offer?.status==="pending"||offer?.status==="countered";
   const expired=offer?.status==="approved"&&offer.expires_at!==null&&new Date(offer.expires_at).getTime()<=Date.now();
   async function submit(event:React.FormEvent){
@@ -21,6 +23,7 @@ export default function CourseNegotiation({items,total,enabled,account,offer,onC
     if(!offer||busy)return;setBusy(true);setError("");
     try{const data=await send("accept-counter",{id:offer.id});onChange(data.offer)}catch(e){setError(e instanceof Error?e.message:"Counter-offer could not be accepted.")}finally{setBusy(false)}
   }
+  function adjustAmount(delta:number){setAmount(current=>Math.min(maximum,Math.max(minimum,current+delta)))}
   if(!enabled)return null;
   return <section className="course-negotiation" aria-labelledby="offer-heading">
     <div><p className="eyebrow align-left">Your price, reviewed by ProTechy</p><h3 id="offer-heading">Make an offer</h3><p>Suggest a total for the courses in your cart. ProTechy can approve it, counter, or decline. You cannot pay a negotiated price until it is approved.</p></div>
@@ -29,7 +32,10 @@ export default function CourseNegotiation({items,total,enabled,account,offer,onC
     {offer&&!expired&&offer.status==="approved"&&<div className="offer-state offer-approved" role="status"><strong>Offer approved · {money((offer.approved_amount_kobo||0)/100)}</strong><span>Continue to checkout to pay the approved price. Approval expires in 7 days.</span>{offer.admin_note&&<span>ProTechy: {offer.admin_note}</span>}</div>}
     {offer?.status==="rejected"&&<div className="offer-state" role="status"><strong>Offer declined</strong><span>{offer.admin_note||"You may make another offer or continue at the listed price."}</span></div>}
     {!locked&&(!offer||offer.status==="rejected"||expired)&&<>{!account?<div><p className="muted">Sign in with Google to send an offer and see ProTechy’s response.</p><a className="google-signin" href="/api/career-account?action=login&amp;next=%2Fcheckout"><span className="google-g" aria-hidden="true">G</span>Sign in to make an offer</a></div>:<form className="offer-form" onSubmit={submit}>
-      <label>Your offer for this cart (NGN)<input type="number" min="1000" max={Math.max(1000,total-1)} step="1" required value={amount} onChange={e=>setAmount(e.target.value)} placeholder={`Listed total: ${total.toLocaleString("en-NG")}`}/></label>
+      <label>Your offer for this cart (NGN)
+        <span className="offer-price-stepper"><button type="button" className="offer-step" aria-label="Reduce offer by 1,000 naira" disabled={busy||amount<=minimum} onClick={()=>adjustAmount(-1000)}>−</button><input type="number" min={minimum} max={maximum} step="1" required value={amount} onChange={e=>setAmount(Math.min(maximum,Math.max(minimum,Number(e.target.value)||minimum)))}/><button type="button" className="offer-step" aria-label="Increase offer by 1,000 naira" disabled={busy||amount+1000>maximum} onClick={()=>adjustAmount(1000)}>+</button></span>
+        <small>Use + or − to adjust by ₦1,000. Listed cart total: ₦{total.toLocaleString("en-NG")}.</small>
+      </label>
       <label>Why are you making this offer?<textarea required maxLength={800} rows={3} value={reason} onChange={e=>setReason(e.target.value)} placeholder="Share a little context for your offer."/></label>
       <button className="outline" type="submit" disabled={busy||items.length===0}>{busy?"Sending offer…":"Send offer for review"}</button>
     </form>}</>}
