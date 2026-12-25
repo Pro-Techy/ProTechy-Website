@@ -19,6 +19,8 @@ function signIn(){window.location.assign("/api/career-account?action=login&next=
 export default function Shop({page}:{page:string}){
   const [cart,setCart]=useState<Item[]>([]),[status,setStatus]=useState(""),[session,setSession]=useState<Session|null>(null),[busy,setBusy]=useState(false),[adult,setAdult]=useState(false);
   const total=cart.reduce((sum,item)=>sum+item.price,0);
+  const installmentSubject=encodeURIComponent("Request 50/50 ProTechy course payment plan");
+  const installmentBody=encodeURIComponent(`Hello ProTechy,\n\nI would like to request the 50/50 payment option for these courses:\n${cart.map(item=>`- ${item.title} (${item.individual?"one-on-one mentorship":"group class"}) — ${money(item.price)}`).join("\n")}\n\nTotal: ${money(total)}\nSuggested deposit (50%): ${money(Math.ceil(total/2))}\nSuggested balance: ${money(total-Math.ceil(total/2))}, due within 30 days.\n\nPlease confirm availability and send the secure payment instructions. I understand that my enrolment is not confirmed until ProTechy confirms the plan and payment.`);
   function save(items:Item[]){setCart(items);localStorage.setItem(cartKey,JSON.stringify(items.map(({id,individual})=>({id,individual}))));window.dispatchEvent(new Event("protechy:cart"))}
   useEffect(()=>{
     const refresh=()=>setCart(readCart());refresh();window.addEventListener("pageshow",refresh);window.addEventListener("storage",refresh);return()=>{window.removeEventListener("pageshow",refresh);window.removeEventListener("storage",refresh)};
@@ -69,6 +71,8 @@ export default function Shop({page}:{page:string}){
         <label className="dna-consent"><input type="checkbox" checked={adult} onChange={event=>setAdult(event.target.checked)}/><span>I am an adult learner or the parent/guardian authorised to pay for this enrolment.</span></label>
         {!session?<p role="status">Checking account availability…</p>:!session.enabled?<p role="alert">Account setup is incomplete. Online checkout is unavailable until Google sign-in and Supabase are configured.</p>:!session.account?<button className="google-signin" onClick={signIn} type="button"><span className="google-g" aria-hidden="true">G</span>Sign in with Google to continue</button>:!session.paymentsEnabled?<p role="alert">Paystack checkout is not configured for this site yet.</p>:null}
         <button className="pill" disabled={!session?.account||!session.paymentsEnabled||!adult||busy} onClick={checkout}>{busy?"Opening secure checkout…":"Pay securely with Paystack"}</button>
+        <a className="outline installment-request" href={`mailto:protechyx@gmail.com?subject=${installmentSubject}&body=${installmentBody}`}>Request 50% deposit + 30-day balance</a>
+        <p className="muted installment-note">ProTechy will confirm the installment plan and send secure payment instructions. A request alone does not reserve a place or mark a course as paid.</p>
       </>}
     </>:<p>Your cart is empty. <a href="/programmes">Browse courses and programmes →</a></p>}
     {status&&<p role="status" className="career-error">{status}</p>}

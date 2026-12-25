@@ -21,7 +21,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <link rel="icon" type="image/avif" href="/logo.avif" />
   <link rel="canonical" href={canonicalURL} />
   <meta name="description" content="Empowering the next generation of tech leaders through accessible, high quality education." />
-  {path === "/career-admin" && <meta name="robots" content="noindex,nofollow" />}
+  {(path === "/career-admin" || path === "/event-admin") && <meta name="robots" content="noindex,nofollow" />}
   <meta name="generator" content={Astro.generator} />
   <title>{path === '/' ? 'Learn Today. Build Tomorrow. | ProTechy' : title + ' | ProTechy'}</title>
 </head>
@@ -47,7 +47,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       <div class="footer-brand"><a href="/" aria-label="ProTechy home"><img src="/logo.avif" alt="ProTechy" width="150" /></a><p>Empowering the next generation of tech leaders through accessible, high quality education.</p></div>
       <div><h3>For Students</h3><ul><li><a href="/programmes">Apply Now</a></li><li><a href="/programmes">Browse Programs</a></li><li><a href="/find">Find your path</a></li></ul></div>
       <div><h3>About Us</h3><ul><li><a href="/about">Our Mission</a></li><li><a href="/quest">Career Quest</a></li><li><a href="/events">Events</a></li></ul></div>
-      <div><h3>Support</h3><ul><li><a href="mailto:protechyx@gmail.com">Contact support</a></li><li><a href="/consult">Partner With Us</a></li><li><a href="/privacy">Privacy Policy</a></li></ul></div>
+      <div><h3>Support</h3><ul><li><a href="mailto:protechyx@gmail.com">Contact support</a></li><li><a href="/consult">Partner With Us</a></li><li><a href="/event-admin">Event registrations</a></li><li><a href="/privacy">Privacy Policy</a></li></ul></div>
     </div>
   </footer>
   <nav class="dock" aria-label="Quick navigation">
@@ -67,7 +67,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         accountLabel.textContent = 'Sign in';
         fetch('/api/career-account?action=session',{cache:'no-store',headers:{'Accept':'application/json'}})
           .then(r=>r.ok&&r.headers.get('content-type')?.includes('application/json')?r.json():null)
-          .then(data=>{if(data?.account)accountLabel.textContent='My account'}).catch(()=>{});
+          .then(data=>{if(data?.account){const first=(data.account.name||'there').trim().split(/\s+/)[0];accountLabel.textContent='Hi '+first;accountLabel.title='Hi '+first+', welcome to ProTechy';}}).catch(()=>{});
       }
       const dockCount = document.querySelector<HTMLElement>('[data-dock-count]');
       if (dockCount) { dockCount.textContent = String(count); dockCount.hidden = count === 0; }

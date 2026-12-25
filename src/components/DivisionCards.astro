@@ -6,8 +6,9 @@ import { divisions } from '../data/programmes';
     <p class="eyebrow">Our Divisions</p>
     <h2 class="section-title">Six ways to learn <span class="purple">with PROTECHY</span></h2>
     <p class="section-sub">Explore individual courses, packages and consulting services.</p>
-    <div class="tiles section-grid">
+    <div class="division-rail section-grid" role="region" aria-label="Swipe through ProTechy divisions" tabindex="0">
       {divisions.map(d => <a href={'/' + d.slug} class="division-card"><h3>{d.name}</h3><p>{d.tagline}</p><small>{d.intro}</small><span class="text-link">Explore ⟶</span></a>)}
     </div>
+    <p class="swipe-hint" aria-hidden="true">Swipe to explore our divisions <span>→</span></p>
   </div>
 </section>

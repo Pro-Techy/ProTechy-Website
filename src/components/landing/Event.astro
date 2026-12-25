@@ -1,20 +1,41 @@
+import { past, upcoming, type ProTechyEvent } from '../../data/events';
+import EventRegistration from '../EventRegistration';
+
+const allEvents = [...upcoming, ...past];
+const dateRange = (event: ProTechyEvent) => {
+  const start = new Date(`${event.date}T12:00:00`).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' });
+  if (!event.endDate) return start;
+  const end = new Date(`${event.endDate}T12:00:00`).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' });
+  return `${start} – ${end}`;
+};
 ---
-import {past, upcoming} from '../../data/events';
----
-<section class="section">
+<section class="section events-section" id="events">
   <div class="container">
     <p class="eyebrow">Events</p>
-    <h2 class="section-title">More than learning. <span class="purple">It’s a community.</span></h2>
-    <div class="two section-grid">
-      <article class="panel">
-        <h3>{upcoming.length ? 'Upcoming events' : 'No upcoming events'}</h3>
-        {upcoming.length ? upcoming.slice(0, 2).map(e => <div class="event-row"><time datetime={e.date}>{e.date}</time><span>{e.title}</span></div>) : <p>Check back soon for new events.</p>}
-      </article>
-      <article class="panel">
-        <h3>Past events</h3>
-        {past.slice(0, 2).map(e => <div class="event-row"><time datetime={e.date}>{e.date}</time><span>{e.title}</span></div>)}
-        <a href="/events" class="text-link">View all events ⟶</a>
-      </article>
+    <h2 class="section-title">Learn together. <span class="purple">Move forward.</span></h2>
+    <p class="section-sub">Join a ProTechy event, meet the community and put new ideas into practice.</p>
+    <div class="event-rail" role="region" aria-label="Swipe through ProTechy events" tabindex="0">
+      {allEvents.map((event) => {
+        const isUpcoming = upcoming.some((item) => item.id === event.id);
+        return <article class="event-card">
+          <a class="event-card-link" href={event.href} aria-label={`${event.cta}: ${event.title}`}>
+            <img src={event.image} alt={event.imageAlt} loading="lazy" />
+            <div class="event-card-copy">
+              <span class="event-status">{isUpcoming ? 'Upcoming event' : 'Past event'}</span>
+              <h3>{event.title}</h3>
+              <p>{event.summary}</p>
+              <div class="event-meta"><span>◷ {dateRange(event)}</span><span>⌖ {event.location}</span></div>
+              <span class="event-card-cta">{event.cta} <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        </article>;
+      })}
     </div>
+    <p class="swipe-hint" aria-hidden="true">Swipe to explore events <span>→</span></p>
+    <div class="event-actions"><a class="outline" href="mailto:protechyx@gmail.com?subject=ProTechy%20events">Ask about ProTechy events</a></div>
+    {upcoming.map((event) => <section class="event-registration" id={`register-${event.id}`} aria-labelledby={`register-title-${event.id}`}>
+      <div><p class="eyebrow align-left">Save your place</p><h3 id={`register-title-${event.id}`}>Register for {event.title}</h3><p>Share your contact details and the ProTechy team will follow up with the class information.</p></div>
+      <EventRegistration eventId={event.id} eventTitle={event.title} client:load />
+    </section>)}
   </div>
 </section>

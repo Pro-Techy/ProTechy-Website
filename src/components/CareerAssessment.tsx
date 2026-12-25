@@ -174,7 +174,7 @@ export default function CareerAssessment(){
     <SaveCareerReport key={JSON.stringify(answers)} answers={answers} school={school}/>
     <AIAnalysis answers={answers} school={school}/>
     {!!result.recommendations.length&&<><h3>Specific careers worth exploring</h3>
-    {result.recommendations.map((m,i)=><RoleCard key={m.role.id} role={m.role} school={school} task={m.task?questionPlan(answers).find(q=>q.id==="task:"+m.role.family)?.options.find(o=>o.id===m.role.id)?.label:undefined} project={m.project} rank={i+1}/>)}</>}
+    <div className="dna-role-rail" aria-label="Recommended career paths">{result.recommendations.map((m,i)=><RoleCard key={m.role.id} role={m.role} school={school} task={m.task?questionPlan(answers).find(q=>q.id==="task:"+m.role.family)?.options.find(o=>o.id===m.role.id)?.label:undefined} project={m.project} rank={i+1}/>)}</div></>}
     {plan&&first&&<section className="dna-roadmap"><h3>Your starter plan: {first.name}</h3><p>{plan.pace}</p><ol>{plan.steps.map((step,i)=><li key={i}>{step}</li>)}</ol></section>}
     {!!result.alternatives.length&&<section className="dna-alternatives"><h3>Related roles in the areas you selected</h3><p className="muted">These are options to compare, not ranked matches.</p>
     <div className="dna-directory-list">{result.alternatives.map(r=><details key={r.id} className="dna-directory-item"><summary>{r.name}</summary><RoleCard role={r} school={school}/></details>)}</div></section>}

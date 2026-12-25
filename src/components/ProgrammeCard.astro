@@ -25,6 +25,7 @@ const divisionNames: Record<string,string> = {finkids:'Finkids', techkids:'Tech 
   </label>
   <div class="course-actions">
     <button class="pill" data-add={p.id}>Add to cart</button>
+    <button class="outline" type="button" data-quote={p.id}>Request custom price</button>
   </div>
 </article>
 <script>
@@ -35,4 +36,13 @@ const divisionNames: Record<string,string> = {finkids:'Finkids', techkids:'Tech 
       if (price) price.textContent = money(Math.round(Number(price.dataset.price) * Number(select.value)));
     });
   });
+  document.querySelectorAll<HTMLButtonElement>('[data-quote]').forEach(button=>button.addEventListener('click',()=>{
+    const card=button.closest('article');if(!card)return;
+    const title=card.querySelector('h3')?.textContent?.trim()||'course';
+    const price=card.querySelector<HTMLElement>('[data-price]')?.textContent?.trim()||'';
+    const mode=card.querySelector<HTMLSelectElement>('[data-learning-mode]')?.selectedOptions[0]?.textContent?.trim()||'Group class';
+    const subject=encodeURIComponent('Custom course quote: '+title);
+    const body=encodeURIComponent(`Hello ProTechy,\n\nI would like to discuss a custom price for ${title}.\nLearning mode: ${mode}\nListed price: ${price}\n\nPlease let me know what options may be available.\n\nThank you.`);
+    window.location.href=`mailto:protechyx@gmail.com?subject=${subject}&body=${body}`;
+  }));
 </script>
