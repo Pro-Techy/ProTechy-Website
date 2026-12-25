@@ -36,7 +36,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
           <a class="pill small" href="/account" data-account-label>Sign in</a>
         </div>
       </div>
-      <details class="site-menu">
+      <nav class="menu desktop-menu" aria-label="Main navigation">
+        {links.map(([href,label]) => <a href={href} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
+      </nav>
+      <details class="site-menu mobile-menu">
         <summary class="site-menu-toggle"><span>Explore ProTechy</span><span class="site-menu-chevron" aria-hidden="true">⌄</span></summary>
         <nav class="menu" aria-label="Main navigation">
           {links.map(([href,label]) => <a href={href} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
