@@ -17,7 +17,7 @@ async function api(path:string,body?:unknown){
   const response=await fetch(path,{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json",...(body?{"Content-Type":"application/json"}:{})},...(body?{method:"POST",body:JSON.stringify(body)}:{})});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"The request could not be completed.");return data;
 }
-function signIn(){window.location.assign("/api/career-account?action=login&next=%2Fcheckout")}
+function signIn(){window.location.assign("/api/career-account?action=login&next=%2Fcheckout%23offer-heading")}
 export default function Shop({page}:{page:string}){
   const [cart,setCart]=useState<Item[]>([]),[status,setStatus]=useState(""),[session,setSession]=useState<Session|null>(null),[busy,setBusy]=useState(false),[adult,setAdult]=useState(false),[offers,setOffers]=useState<PriceOffer[]>([]),[paymentPlan,setPaymentPlan]=useState<"full"|"installment">("full"),[installmentInfo,setInstallmentInfo]=useState<InstallmentInfo|null>(null);
   const total=cart.reduce((sum,item)=>sum+item.price,0);
@@ -85,6 +85,7 @@ export default function Shop({page}:{page:string}){
       <h2>Total {money(approvedTotal)}{activeOffer?.status==="approved"&&!offerExpired&&<span className="tag">Approved offer</span>}</h2>
       {installmentInfo&&<div className="installment-confirmed" role="status"><strong>Your 50% deposit is confirmed.</strong><span>Balance {money(installmentInfo.balanceAmountKobo/100)} due by {new Date(installmentInfo.balanceDueAt).toLocaleDateString("en-NG")}.</span><button className="pill" type="button" disabled={busy} onClick={()=>payBalance(installmentInfo.orderReference)}>{busy?"Opening checkout…":"Pay remaining balance"}</button><small>Your courses will appear in your account after the balance is confirmed.</small></div>}
       <CourseNegotiation items={selection} total={total} enabled={!!session?.courseCommerceEnabled} account={!!session?.account} offer={activeOffer} onChange={offer=>setOffers(old=>[offer,...old.filter(item=>item.id!==offer.id)])}/>
+      {session?.enabled&&!session.courseCommerceEnabled&&<section className="course-negotiation" id="offer-heading" aria-labelledby="offer-disabled-heading"><p className="eyebrow align-left">Your price, reviewed by ProTechy</p><h3 id="offer-disabled-heading">Price offers are not available yet</h3><p>ProTechy is finishing the offer service setup. You can keep this course in your cart and try again later.</p></section>}
       {page==="cart"?<a className="pill" href="/checkout">Continue to checkout</a>:<>
         {session?.account&&<p>Paying as <strong>{session.account.email}</strong></p>}
         <label className="dna-consent"><input type="checkbox" checked={adult} onChange={event=>setAdult(event.target.checked)}/><span>I am an adult learner or the parent/guardian authorised to pay for this enrolment.</span></label>
