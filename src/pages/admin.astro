@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageBand from "../components/PageBand.astro";
+import AdminHub from "../components/AdminHub";
+---
+<BaseLayout>
+  <PageBand title="Admin portal" description="Manage registrations, course offers, Career DNA and hiring." />
+  <section class="wrap"><AdminHub client:load /></section>
+</BaseLayout>
