@@ -35,6 +35,13 @@ export async function GET(request:Request){
       return json({purchases:await database("course_orders?"+params)});
     }catch{return json({error:"Your purchased courses could not be loaded."},502)}
   }
+  if(action==="installments"){
+    if(process.env.PROTECHY_COURSE_COMMERCE_ENABLED!=="true")return json({installments:[]});
+    try{
+      const params=new URLSearchParams({select:"order_reference,items,total_amount_kobo,deposit_amount_kobo,balance_amount_kobo,balance_reference,deposit_paid,balance_paid,balance_due_at,created_at",user_id:"eq."+user.id,deposit_paid:"eq.true",balance_paid:"eq.false",order:"created_at.desc",limit:"50"});
+      return json({installments:await database("course_installments?"+params)});
+    }catch{return json({error:"Your payment plans could not be loaded."},502)}
+  }
   if(action!=="mine"&&action!=="admin")return json({error:"Unknown action."},404);
   if(action==="admin"&&!user.admin)return json({error:"Admin access required."},403);
   const offset=Number(u.searchParams.get("offset")||0);
