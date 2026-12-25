@@ -11,7 +11,7 @@ export async function GET(request:Request){
   if(!user.admin)return json({error:"Admin access required."},403);
   const params=new URLSearchParams({select:"id,event_id,name,email,phone,created_at",order:"created_at.desc",limit:"500"});
   try{return json({registrations:await database("event_registrations?"+params)})}
-  catch{return json({error:"Event registrations could not be loaded. Apply the event registration database setup and try again."},502)}
+  catch{return json({error:"Event registrations are unavailable because the registration table is missing or inaccessible. Run supabase/new-features.sql in the ProTechy Supabase SQL Editor, then refresh."},502)}
 }
 
 export async function POST(request:Request){
@@ -27,5 +27,5 @@ export async function POST(request:Request){
     if(Array.isArray(existing)&&existing.length)return json({ok:true,duplicate:true});
     await database("event_registrations","POST",{event_id:input.eventId,name,email,phone:phone||null,consent:true},{Prefer:"return=minimal"});
     return json({ok:true},201);
-  }catch{return json({error:"We could not save your registration. Please try again later or email protechyx@gmail.com."},502)}
+  }catch{return json({error:"Registration could not be saved. Run supabase/new-features.sql in the ProTechy Supabase SQL Editor, then try again. If the table is already set up, contact protechyx@gmail.com."},502)}
 }
