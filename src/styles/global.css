@@ -522,6 +522,10 @@ progress::-moz-progress-bar{background:var(--y);border-radius:99px}
 .offer-form>label>small{color:var(--g);font-weight:400}
 @media(max-width:760px){.site-menu-toggle{margin:2px 0 10px}.site-menu>.menu{grid-template-columns:repeat(2,minmax(0,1fr));max-height:min(65vh,420px);overflow-y:auto}.site-menu>.menu>a{padding-inline:8px}}
 @media(max-width:380px){.site-menu>.menu{grid-template-columns:1fr}.site-menu-toggle{width:100%;justify-content:space-between}}
+@media(min-width:761px){
+  .site-menu-toggle{display:none}
+  .site-menu>.menu,.site-menu[open]>.menu{position:static;display:flex!important;flex-wrap:wrap;justify-content:center;grid-template-columns:none;gap:10px;margin:0;padding:3px 3px 13px;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none}
+}
 .offer-price-stepper small{grid-column:1/-1}
 .career-openings,.admin-hub,.hiring-admin{display:grid;gap:18px}
 .vacancy-list,.application-list{display:grid;gap:12px}
