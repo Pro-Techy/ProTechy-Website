@@ -524,10 +524,7 @@ progress::-moz-progress-bar{background:var(--y);border-radius:99px}
 .offer-form>label>small{color:var(--g);font-weight:400}
 @media(max-width:760px){.desktop-menu{display:none}.mobile-menu{display:block}.site-menu-toggle{margin:2px 0 10px}.site-menu>.menu{grid-template-columns:repeat(2,minmax(0,1fr));max-height:min(65vh,420px);overflow-y:auto}.site-menu>.menu>a{padding-inline:8px}}
 @media(max-width:380px){.site-menu>.menu{grid-template-columns:1fr}.site-menu-toggle{width:100%;justify-content:space-between}}
-@media(min-width:761px){
-  .desktop-menu{display:flex}
-  .mobile-menu{display:none}
-}
+
 .offer-price-stepper small{grid-column:1/-1}
 .career-openings,.admin-hub,.hiring-admin{display:grid;gap:18px}
 .vacancy-list,.application-list{display:grid;gap:12px}
@@ -739,3 +736,20 @@ progress::-moz-progress-bar{background:var(--y);border-radius:99px}
 .career-admin-stats strong{font-size:27px;color:var(--p)}.career-admin-stats span{font-size:12px}
 .career-admin-tools{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.career-admin-tools>label:first-child{flex:1;min-width:170px}.career-admin-tools input[type=search]{margin-top:5px}
 @media(max-width:600px){.career-save,.career-record-list{padding:13px}.career-record summary{align-items:flex-start;flex-wrap:wrap}.career-record summary>div{flex-basis:75%}.career-tag{max-width:none}.career-admin-stats>div{padding:10px}.career-admin-stats strong{font-size:22px}.career-admin-stats span{font-size:11px}}
+
+/* Keep a single navigation treatment at tablet and mobile widths. */
+@media(max-width:1023px){.desktop-menu{display:none!important}.mobile-menu{display:block!important}}
+@media(min-width:1024px){.desktop-menu{display:flex!important}.mobile-menu{display:none!important}}
+.quest-dna-paths,.quest-dna-prompt{display:grid;gap:16px;margin:22px 0;padding:20px;border:1px solid var(--ln);border-radius:18px;background:linear-gradient(135deg,#fff,#f6f1ff)}
+.quest-dna-paths h2,.quest-dna-prompt h2{color:var(--p);font-size:clamp(24px,3vw,32px)}
+.quest-path-card{display:grid;align-content:start;gap:10px}
+.quest-path-card .eyebrow{margin:0}
+.quest-path-card .pill{justify-self:start;margin-top:5px}
+.quest-library{margin-top:32px}
+.quest-library>h2{color:var(--p);margin-bottom:7px}
+.quest-group{margin-top:24px}
+.quest-group>h3{margin-bottom:12px}
+.quest-intro{display:grid;gap:14px}
+.quest-intro h2{color:var(--p)}
+.quest-intro h3{margin-top:6px}
+@media(max-width:550px){.quest-dna-paths,.quest-dna-prompt{padding:16px}.quest-dna-prompt>.pill{width:100%;text-align:center}}
