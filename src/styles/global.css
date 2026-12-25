@@ -506,6 +506,8 @@ progress::-moz-progress-bar{background:var(--y);border-radius:99px}
 
 /* One expandable menu keeps the header compact and gives every page the same navigation. */
 .site-menu{position:relative;z-index:25}
+.desktop-menu{display:flex}
+.mobile-menu{display:none}
 .site-menu-toggle{display:flex;align-items:center;justify-content:center;gap:10px;width:fit-content;min-height:42px;margin:2px auto 12px;padding:8px 20px;border:1px solid #cbbdf0;border-radius:999px;background:#fff;color:#5929c6;font-weight:700;cursor:pointer;list-style:none;box-shadow:0 2px 8px #6d3cde1a}
 .site-menu-toggle::-webkit-details-marker{display:none}
 .site-menu-toggle::marker{content:""}
@@ -520,11 +522,11 @@ progress::-moz-progress-bar{background:var(--y);border-radius:99px}
 .offer-step{display:grid;place-items:center;width:46px;height:46px;border:1px solid #cbbdf0;border-radius:12px;background:#fff;color:var(--p);font-size:27px;line-height:1;cursor:pointer}
 .offer-step:disabled{opacity:.42;cursor:not-allowed}
 .offer-form>label>small{color:var(--g);font-weight:400}
-@media(max-width:760px){.site-menu-toggle{margin:2px 0 10px}.site-menu>.menu{grid-template-columns:repeat(2,minmax(0,1fr));max-height:min(65vh,420px);overflow-y:auto}.site-menu>.menu>a{padding-inline:8px}}
+@media(max-width:760px){.desktop-menu{display:none}.mobile-menu{display:block}.site-menu-toggle{margin:2px 0 10px}.site-menu>.menu{grid-template-columns:repeat(2,minmax(0,1fr));max-height:min(65vh,420px);overflow-y:auto}.site-menu>.menu>a{padding-inline:8px}}
 @media(max-width:380px){.site-menu>.menu{grid-template-columns:1fr}.site-menu-toggle{width:100%;justify-content:space-between}}
 @media(min-width:761px){
-  .site-menu-toggle{display:none}
-  .site-menu>.menu,.site-menu[open]>.menu{position:static;display:flex!important;flex-wrap:wrap;justify-content:center;grid-template-columns:none;gap:10px;margin:0;padding:3px 3px 13px;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none}
+  .desktop-menu{display:flex}
+  .mobile-menu{display:none}
 }
 .offer-price-stepper small{grid-column:1/-1}
 .career-openings,.admin-hub,.hiring-admin{display:grid;gap:18px}
