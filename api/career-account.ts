@@ -19,6 +19,7 @@ export async function GET(request:Request){
       emailEnabled:enabled&&emailEnabled(),
       aiEnabled:enabled&&status(),
       paymentsEnabled:enabled&&paymentsEnabled,
+      courseCommerceEnabled:enabled&&process.env.PROTECHY_COURSE_COMMERCE_ENABLED==="true",
       account:enabled?await currentAccount(request):null,
       ...(enabled&&googleClientId()?{googleButton:true}:{})
     });
