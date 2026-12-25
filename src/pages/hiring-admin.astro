@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageBand from "../components/PageBand.astro";
+import HiringAdmin from "../components/HiringAdmin";
+---
+<BaseLayout>
+  <PageBand title="Hiring management" description="Review tutor applications and manage published vacancies." />
+  <section class="wrap"><HiringAdmin client:load /></section>
+</BaseLayout>
