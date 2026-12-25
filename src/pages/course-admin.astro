@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageBand from "../components/PageBand.astro";
+import CourseAdmin from "../components/CourseAdmin";
+---
+<BaseLayout>
+  <PageBand title="Course offers" description="Review learner price offers and respond before checkout is unlocked." />
+  <section class="wrap"><CourseAdmin client:load /></section>
+</BaseLayout>
