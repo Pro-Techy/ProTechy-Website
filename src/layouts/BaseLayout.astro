@@ -21,7 +21,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <link rel="icon" type="image/avif" href="/logo.avif" />
   <link rel="canonical" href={canonicalURL} />
   <meta name="description" content="Empowering the next generation of tech leaders through accessible, high quality education." />
-  {(path === "/career-admin" || path === "/event-admin") && <meta name="robots" content="noindex,nofollow" />}
+  {(path === "/career-admin" || path === "/event-admin" || path === "/course-admin") && <meta name="robots" content="noindex,nofollow" />}
   <meta name="generator" content={Astro.generator} />
   <title>{path === '/' ? 'Learn Today. Build Tomorrow. | ProTechy' : title + ' | ProTechy'}</title>
 </head>
