@@ -1,0 +1,9 @@
+import {useEffect,useState} from "react";
+type Session={enabled:boolean;account:{admin:boolean;name:string}|null};
+const panels=[{href:"/event-admin",title:"Event registrations",copy:"View people registered for upcoming events."},{href:"/course-admin",title:"Course price offers",copy:"Approve, counter or decline learner price offers."},{href:"/career-admin",title:"Career DNA reports",copy:"Review saved assessments and consented responses."},{href:"/hiring-admin",title:"Tutors and vacancies",copy:"Review tutor applications and publish or edit vacancies."}];
+export default function AdminHub(){
+ const [session,setSession]=useState<Session|null>(null),[error,setError]=useState("");
+ useEffect(()=>{fetch("/api/career-account?action=session",{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"}}).then(r=>r.json()).then(setSession).catch(()=>setSession({enabled:false,account:null}))},[]);
+ const signIn=()=>location.assign("/api/career-account?action=login&next=%2Fadmin");
+ return <section className="panel admin-hub"><h2>ProTechy admin</h2>{!session?<p role="status">Checking admin access…</p>:!session.enabled?<p role="alert">Account services are not configured.</p>:!session.account?<><p>Sign in with an approved ProTechy admin Google account to manage the website.</p><button className="google-signin" onClick={signIn}><span className="google-g" aria-hidden="true">G</span>Sign in with Google</button></>:!session.account.admin?<p role="alert">This account is not authorised to use the admin portal.</p>:<><p>Welcome, {session.account.name||session.account.email}. Choose what you want to manage.</p><div className="admin-hub-grid">{panels.map(item=><a className="admin-hub-card" href={item.href} key={item.href}><strong>{item.title}</strong><span>{item.copy}</span><b>Open →</b></a>)}</div></>}</section>;
+}
