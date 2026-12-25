@@ -18,7 +18,7 @@ export const adminEmails=()=>new Set((process.env.CAREER_DNA_ADMIN_EMAILS||"").s
 export const sessionCookie="__Host-pt-session", verifierCookie="__Host-pt-verifier", returnCookie="__Host-pt-return";
 export function cookie(request:Request,name:string){return request.headers.get("cookie")?.split(";").map(x=>x.trim()).find(x=>x.startsWith(name+"="))?.slice(name.length+1)||""}
 function setCookie(name:string,value:string,maxAge:number){return name+"="+value+"; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age="+maxAge}
-function destination(value:string|null){return value==="/find"?"/find":value==="/career-admin"?"/career-admin":value==="/event-admin"?"/event-admin":value==="/course-admin"?"/course-admin":value==="/checkout"?"/checkout":"/account"}
+function destination(value:string|null){return value==="/find"?"/find":value==="/admin"?"/admin":value==="/career-admin"?"/career-admin":value==="/event-admin"?"/event-admin":value==="/course-admin"?"/course-admin":value==="/hiring-admin"?"/hiring-admin":value==="/checkout"?"/checkout":"/account"}
 function redirect(location:string,cookies:string[]=[]){const headers=new Headers({...noCache,Location:location});for(const c of cookies)headers.append("Set-Cookie",c);return new Response(null,{status:303,headers})}
 export function startAuth(request:Request){
   const e=env(),returnTo=destination(new URL(request.url).searchParams.get("next"));
