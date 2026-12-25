@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import type {Answer} from "../data/careers";
 import type {CareerReport} from "../../server/career-report";
+import AccountInstallments from "./AccountInstallments";
 const api="/api/career-account";
 type Account={id:string;email:string;name:string;admin:boolean};
 type Session={enabled:boolean;emailEnabled:boolean;aiEnabled:boolean;account:Account|null;googleButton?:boolean};
@@ -105,7 +106,7 @@ function AccountHeader({session,admin=false}:{session:Session|null;admin?:boolea
     <h2>{admin?"Team access":"Your ProTechy account"}</h2>
     {!session?<p role="status">Checking account…</p>:!session.enabled?<p>Account services are not configured for this website yet. Please try again later.</p>:!session.account?<><p>{admin?"Sign in with your approved ProTechy admin Google account.":"Sign in with Google to access your profile and saved Career DNA reports."}</p><label className="dna-consent"><input type="checkbox" checked={adult} onChange={e=>setAdult(e.target.checked)}/><span>I am 18 or older.</span></label>{adult?<GoogleSignIn session={session} next={admin?"/career-admin":"/account"}/>:<div className="career-google-disabled"><button className="google-signin" disabled><span className="google-g" aria-hidden="true">G</span>Continue with Google</button></div>}</>:<>
       {!admin&&<div className="account-welcome"><span aria-hidden="true">👋</span><div><p className="eyebrow">Welcome back</p><h2>Hi {firstName||"there"}, welcome to ProTechy</h2><p>Your learning journey and saved reports are ready here.</p></div></div>}
-      <div className="career-signed"><strong>{session.account.name||"Google account"}</strong><span>{session.account.email}</span></div><div className="actions">{session.account.admin&&!admin&&<a className="pill" href="/career-admin">Career DNA responses</a>}<button className="outline" onClick={logout}>Sign out</button></div>
+      <div className="career-signed"><strong>{session.account.name||"Google account"}</strong><span>{session.account.email}</span></div><div className="actions">{session.account.admin&&!admin&&<><a className="pill" href="/career-admin">Career DNA responses</a><a className="outline" href="/course-admin">Course price offers</a></>}<button className="outline" onClick={logout}>Sign out</button></div>
     </>}
     <ErrorMessage error={error}/>
   </article>
@@ -136,5 +137,5 @@ function PurchaseList(){
 }
 export default function CareerAccount({admin=false}:{admin?:boolean}){
   const session=useAccount();
-  return <div className="career-account-layout"><AccountHeader session={session} admin={admin}/>{session?.account&&(admin&&!session.account.admin?<article className="panel"><h2>Access denied</h2><p>This Google account is not authorised to view ProTechy responses.</p><a className="outline" href="/account">Go to my account</a></article>:<>{!admin&&<PurchaseList/>}<RecordList admin={admin}/></>)}</div>
+  return <div className="career-account-layout"><AccountHeader session={session} admin={admin}/>{session?.account&&(admin&&!session.account.admin?<article className="panel"><h2>Access denied</h2><p>This Google account is not authorised to view ProTechy responses.</p><a className="outline" href="/account">Go to my account</a></article>:<>{!admin&&<><PurchaseList/><AccountInstallments/></>}<RecordList admin={admin}/></>)}</div>
 }
