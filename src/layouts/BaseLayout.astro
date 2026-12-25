@@ -5,7 +5,7 @@ import '@fontsource/poppins';
 import '../styles/global.css';
 import { House, BookOpen, Compass, ShoppingCart, User } from '@lucide/astro';
 import { divisions } from '../data/programmes';
-const links = [['/','Home'],['/about','About'],['/programmes','Programmes'],['/find','Career DNA'],['/quest','Career Quest'],['/events','Events']];
+const links = [['/','Home'],['/about','About'],['/programmes','Programmes'],['/find','Career DNA'],['/quest','Career Quest'],['/events','Events'],['/careers','Careers']];
 const dock = [['/','Home',House],['/programmes','Programmes',BookOpen],['/cart','Cart',ShoppingCart],['/find','Find',Compass],['/account','Me',User]] as const;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const inDivision = divisions.some(d => path === '/' + d.slug);
@@ -21,7 +21,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <link rel="icon" type="image/avif" href="/logo.avif" />
   <link rel="canonical" href={canonicalURL} />
   <meta name="description" content="Empowering the next generation of tech leaders through accessible, high quality education." />
-  {(path === "/career-admin" || path === "/event-admin" || path === "/course-admin") && <meta name="robots" content="noindex,nofollow" />}
+  {(path === "/admin" || path === "/career-admin" || path === "/event-admin" || path === "/course-admin" || path === "/hiring-admin") && <meta name="robots" content="noindex,nofollow" />}
   <meta name="generator" content={Astro.generator} />
   <title>{path === '/' ? 'Learn Today. Build Tomorrow. | ProTechy' : title + ' | ProTechy'}</title>
 </head>
@@ -36,9 +36,12 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
           <a class="pill small" href="/account" data-account-label>Sign in</a>
         </div>
       </div>
-      <nav class="menu" aria-label="Main navigation">
-        {links.map(([href,label]) => <a href={href} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
-      </nav>
+      <details class="site-menu">
+        <summary class="site-menu-toggle"><span>Explore ProTechy</span><span class="site-menu-chevron" aria-hidden="true">⌄</span></summary>
+        <nav class="menu" aria-label="Main navigation">
+          {links.map(([href,label]) => <a href={href} aria-current={active(href) ? 'page' : undefined}>{label}</a>)}
+        </nav>
+      </details>
     </div>
   </header>
   <main id="main"><slot /></main>
@@ -47,7 +50,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       <div class="footer-brand"><a href="/" aria-label="ProTechy home"><img src="/logo.avif" alt="ProTechy" width="150" /></a><p>Empowering the next generation of tech leaders through accessible, high quality education.</p></div>
       <div><h3>For Students</h3><ul><li><a href="/programmes">Apply Now</a></li><li><a href="/programmes">Browse Programs</a></li><li><a href="/find">Find your path</a></li></ul></div>
       <div><h3>About Us</h3><ul><li><a href="/about">Our Mission</a></li><li><a href="/quest">Career Quest</a></li><li><a href="/events">Events</a></li></ul></div>
-      <div><h3>Support</h3><ul><li><a href="mailto:protechyx@gmail.com">Contact support</a></li><li><a href="/consult">Partner With Us</a></li><li><a href="/event-admin">Event registrations</a></li><li><a href="/privacy">Privacy Policy</a></li></ul></div>
+      <div><h3>Support</h3><ul><li><a href="mailto:protechyx@gmail.com">Contact support</a></li><li><a href="/consult">Partner With Us</a></li><li><a href="/careers">Careers and tutor applications</a></li><li><a href="/privacy">Privacy Policy</a></li></ul></div>
     </div>
   </footer>
   <nav class="dock" aria-label="Quick navigation">
