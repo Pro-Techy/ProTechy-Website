@@ -394,3 +394,111 @@ progress::-moz-progress-bar{background:var(--y);border-radius:99px}
 .offer-admin-items{display:grid;gap:5px;padding:10px;background:#f7f4fc;border-radius:10px;font-size:13px}
 .offer-review-controls{display:grid;gap:10px;padding-top:10px;border-top:1px solid var(--ln)}
 @media(max-width:550px){.course-negotiation{padding:14px}.offer-form .outline{width:100%}.payment-plan-picker{padding:11px}.course-offer-admin{padding:12px}.course-offer-admin .career-list-heading{align-items:flex-start}.course-offer-admin .career-list-heading>div:last-child{min-width:75px}}
+
+
+/* Keep navigation, headings, and swipe rails comfortable across phone and small tablet widths. */
+@media(max-width:760px){
+  .site-header .container,.page-band .wrap{width:100%;max-width:100%;padding-inline:16px}
+  .site-header .menu{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin-right:-16px;padding:2px 16px 10px 0}
+  .site-header .menu::-webkit-scrollbar{display:none}
+  .site-header .menu>a{flex:none;white-space:nowrap;scroll-snap-align:start}
+  .page-band{padding-block:26px}
+  .page-band h1{font-size:clamp(34px,7vw,48px);line-height:1.06;max-width:16ch;text-wrap:balance}
+  .page-band p{font-size:15px;line-height:1.5}
+  .section-title{font-size:clamp(28px,5vw,36px);line-height:1.12;text-wrap:balance}
+  .division-rail,.event-rail{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;gap:14px;margin-right:-16px;padding:0 16px 12px 0}
+  .division-rail::-webkit-scrollbar,.event-rail::-webkit-scrollbar{display:none}
+  .division-rail>.division-card,.event-rail>.event-card{flex:0 0 min(72vw,380px);min-width:0;scroll-snap-align:start}
+  .division-card,.event-card{min-width:0}
+  .swipe-hint{display:block}
+  .event-registration,.career-account-layout,.shop-panel{min-width:0}
+}
+
+/* Adaptive Career DNA */
+.dna-assessment{display:grid;gap:16px;min-width:0}
+.dna-progress-line{display:flex;justify-content:space-between;gap:10px;color:var(--p);font-size:12px;font-weight:600}
+.dna-question{font-size:clamp(23px,3vw,30px)!important;color:var(--p);line-height:1.22}
+.dna-question:focus{outline:none}
+.dna-profile-pill{width:fit-content;background:#ede6fc;color:var(--p);padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600}
+.dna-options{display:grid;gap:9px}
+.dna-options-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dna-option{display:flex;align-items:center;gap:11px;text-align:left;min-width:0;min-height:62px;padding:13px 14px;border:1px solid var(--ln);border-radius:13px;background:white;color:var(--ink);font:inherit;transition:border-color .18s,background .18s}
+.dna-option:not(:disabled):hover,.dna-option[aria-pressed=true]{border-color:#6d3cde;background:#f4efff}
+.dna-option[aria-pressed=true]{box-shadow:0 0 0 1px #6d3cde}
+.dna-option-copy{flex:1;min-width:0;line-height:1.35}
+.dna-option-copy strong{display:block;font-size:14px;font-weight:600}
+.dna-option-copy small{display:block;font-size:12px;color:var(--g);margin-top:4px}
+.dna-option-icon{font-size:23px;flex:none}
+.dna-check{flex:none;margin-left:auto;border:1px solid #c7bed9;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:white}
+.dna-option[aria-pressed=true] .dna-check{background:var(--grad);border-color:transparent}
+.dna-navigation{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dna-navigation>.pill{margin-left:auto}
+.dna-reassurance{font-size:12px!important;text-align:center;color:var(--g)!important}
+.dna-profile-summary,.dna-skill-list{display:flex;flex-wrap:wrap;gap:6px}
+.dna-profile-summary span,.dna-skill-list span{background:#f0ebfa;color:var(--p);border-radius:16px;padding:5px 10px;font-size:12px;line-height:1.35}
+.dna-interest-summary,.dna-roadmap,.dna-alternatives{display:grid;gap:10px}
+.dna-family-row{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--ln);padding:8px 0;font-size:14px}
+.dna-family-row span:last-child{font-size:12px;color:var(--g);flex:none}
+.dna-result-card{display:grid;gap:12px;border:1px solid #ded6ed;padding:17px;border-radius:15px;background:white}
+.dna-role-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dna-role-top{display:flex;gap:10px;align-items:center}
+.dna-role-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:#ede6fc;font-size:24px}
+.dna-kicker{font-size:11px!important;color:var(--p)!important;font-weight:600;text-transform:uppercase;letter-spacing:.055em;margin-bottom:4px}
+.dna-role-top h3{font-size:21px}
+.dna-evidence{display:grid;gap:5px;background:#f6f3fc;padding:11px;border-radius:10px;color:var(--p)}
+.dna-evidence p,.dna-result-card p{font-size:14px}
+.dna-roadmap{padding:18px;background:#f7f3ff;border-radius:14px;border:1px solid #d8c9f0}
+.dna-roadmap ol,.dna-ai-report ol,.dna-ai-report ul{padding-left:22px;margin:0;list-style:revert}
+.dna-roadmap li,.dna-ai-report li{padding:5px 0;font-size:14px}
+.dna-directory,.dna-directory-list{display:grid;gap:10px}
+.dna-directory{padding-top:10px;border-top:1px solid var(--ln)}
+.dna-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dna-search label{font-size:12px;font-weight:600;color:var(--p)}
+.dna-search input,.dna-search select{margin-top:4px;font-size:14px}
+.dna-directory-item{border:1px solid var(--ln);border-radius:12px;background:white;min-width:0}
+.dna-directory-item summary{cursor:pointer;padding:12px;font-weight:600;color:var(--p);font-size:14px}
+.dna-directory-item summary span{display:block;margin:4px 0 0 15px;font-weight:400;color:var(--g);font-size:12px}
+.dna-directory-item .dna-result-card{margin:0 8px 8px;border:0;background:#faf9fd}
+.dna-ai{display:grid;gap:12px;background:#f3edff;border:1px solid #d2c2ef;border-radius:16px;padding:18px;min-width:0}
+.dna-ai-heading{display:flex;align-items:center;gap:10px}
+.dna-ai-heading>span{display:grid;place-items:center;width:42px;height:42px;flex:none;font-size:22px;background:var(--grad);color:white;border-radius:12px}
+.dna-ai-heading p{font-size:13px}
+.dna-consent{display:flex;align-items:flex-start;gap:10px;font-size:13px}
+.dna-consent input{width:18px;height:18px;accent-color:#6d3cde;flex:none;margin-top:2px}
+.dna-ai-report{display:grid;gap:10px}
+.dna-ai-insight{border-radius:12px;padding:12px;background:#fff}
+.dna-ai-insight p{font-size:14px;margin-top:5px}
+.dna-ai-report h4{color:var(--p);font-size:15px}
+@media(max-width:550px){.dna-options-grid,.dna-search{grid-template-columns:1fr}.dna-option{padding:11px}.dna-progress-line{font-size:11px}.dna-family-row{font-size:13px}.dna-family-row span:last-child{font-size:11px}.dna-ai,.dna-result-card{padding:13px}.dna-navigation>.pill{margin-left:0}.dna-role-rail{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:-17px;padding:0 17px 10px 0}.dna-role-rail::-webkit-scrollbar{display:none}.dna-role-rail>.dna-result-card{flex:0 0 min(86vw,380px);scroll-snap-align:start}}
+
+/* Google account, saved Career DNA and administrative responses */
+.career-save{display:grid;gap:12px;padding:18px;border:1px solid #d9c7f5;border-radius:16px;background:#faf7ff}
+.career-save .pill{width:fit-content}
+.google-signin{font:inherit;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 18px;border:1px solid #d7d4dc;border-radius:10px;background:#fff;color:#292536;width:fit-content;min-height:46px}
+.google-signin:hover:not(:disabled){border-color:#7945db;box-shadow:0 2px 8px #5929c621}
+.google-g{font-size:22px;font-weight:700;line-height:1;color:#4285f4}
+.career-signed{display:grid;gap:3px;padding:12px;background:#fff;border:1px solid var(--ln);border-radius:12px;overflow-wrap:anywhere}
+.career-signed span,.career-signed a{font-size:13px}
+.career-success{background:#e8f7ed;border-radius:10px;padding:13px;color:#166534;display:grid;gap:5px}
+.career-error{color:#a51832;background:#fff0f2;border:1px solid #f1c6cf;border-radius:10px;padding:10px}
+.career-account-wrap,.career-account-layout,.career-record-list{display:grid;gap:18px;min-width:0}
+.career-account-panel{display:grid;gap:14px}
+.career-account-panel .actions{flex-wrap:wrap}
+.career-record-list{background:#fff;padding:20px;border:1px solid var(--ln);border-radius:16px}
+.career-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.career-record{border:1px solid var(--ln);border-radius:13px;background:#fff;min-width:0;overflow:hidden}
+.career-record summary{cursor:pointer;padding:15px;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;color:var(--p)}
+.career-record summary::after{content:"＋";font-size:18px;flex:none}.career-record[open] summary::after{content:"−"}
+.career-record summary>div{display:grid;gap:3px;min-width:0;flex:1;overflow-wrap:anywhere}
+.career-record summary>div span{font-size:12px;color:var(--g)}
+.career-record-body,.saved-report{display:grid;gap:12px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.career-record-body{border-top:1px solid var(--ln)}
+.saved-report{padding:0}.saved-report ol,.saved-report ul{padding-left:22px;list-style:revert}.saved-report li{padding:4px 0}
+.saved-report dl{display:grid;gap:8px}.saved-report dl>div{background:#f6f3fc;border-radius:9px;padding:10px}.saved-report dt{font-weight:600;color:var(--p)}.saved-report dd{margin:6px 0 0;font-size:14px}
+.career-save details .saved-report{padding:14px}
+.career-tag{font-size:11px;border-radius:14px;background:#f1eaff;padding:5px 8px;text-align:center;max-width:155px}
+.career-admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.career-admin-stats>div{display:grid;gap:6px;padding:15px;border:1px solid var(--ln);border-radius:12px;background:#faf7ff}
+.career-admin-stats strong{font-size:27px;color:var(--p)}.career-admin-stats span{font-size:12px}
+.career-admin-tools{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.career-admin-tools>label:first-child{flex:1;min-width:170px}.career-admin-tools input[type=search]{margin-top:5px}
+@media(max-width:600px){.career-save,.career-record-list{padding:13px}.career-record summary{align-items:flex-start;flex-wrap:wrap}.career-record summary>div{flex-basis:75%}.career-tag{max-width:none}.career-admin-stats>div{padding:10px}.career-admin-stats strong{font-size:22px}.career-admin-stats span{font-size:11px}}
