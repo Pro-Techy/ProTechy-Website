@@ -11,7 +11,7 @@ const fields="id,title,category,location,work_type,summary,description,is_open,c
 export async function GET(request:Request){
   if(!configured(request))return json({error:"Career services are not configured yet."},503);
   const action=new URL(request.url).searchParams.get("action")||"open";
-  if(action==="open")try{return json({vacancies:await database(vacancies+"?"+new URLSearchParams({select:fields,is_open:"eq.true",order:"created_at.desc",limit:"100"}))})}catch{return json({error:"Current opportunities could not be loaded. Please try again later."},502)}
+  if(action==="open")try{return json({vacancies:await database(vacancies+"?"+new URLSearchParams({select:fields,is_open:"eq.true",order:"created_at.desc",limit:"100"}))})}catch{return json({error:"Current opportunities could not be loaded. Run supabase/new-features.sql in the ProTechy Supabase SQL Editor, then refresh."},502)}
   if(action!=="admin")return json({error:"Unknown action."},404);
   const user=await currentAccount(request);if(!user)return json({error:"Sign in to manage hiring."},401);if(!user.admin)return json({error:"Admin access required."},403);
   try{
@@ -33,7 +33,7 @@ export async function POST(request:Request){
     if(name.length<2||!emailOk(email)||subject.length<2||experience.length<20||message.length<20||input?.consent!==true)return json({error:"Please add your contact details, teaching area, experience and consent."},400);
     let vacancyId:string|null=null;
     if(input?.vacancyId){if(!uuid(input.vacancyId))return json({error:"That vacancy is no longer available."},400);try{const rows=await database(vacancies+"?"+new URLSearchParams({select:"id",id:"eq."+input.vacancyId,is_open:"eq.true",limit:"1"}));if(!rows?.length)return json({error:"That vacancy is no longer open."},404);vacancyId=input.vacancyId}catch{return json({error:"The vacancy could not be checked."},502)}}
-    try{await database(applications,"POST",{id:randomUUID(),vacancy_id:vacancyId,name,email,phone:phone||null,subject,experience,message,consent:true,status:"new"},{Prefer:"return=minimal"});return json({ok:true},201)}catch{return json({error:"Your application could not be saved. Please try again or email protechyx@gmail.com."},502)}
+    try{await database(applications,"POST",{id:randomUUID(),vacancy_id:vacancyId,name,email,phone:phone||null,subject,experience,message,consent:true,status:"new"},{Prefer:"return=minimal"});return json({ok:true},201)}catch{return json({error:"Your application could not be saved. Run supabase/new-features.sql in the ProTechy Supabase SQL Editor, then try again. If the database is already set up, email protechyx@gmail.com."},502)}
   }
   const user=await currentAccount(request);if(!user)return json({error:"Sign in with Google to manage hiring."},401);if(!user.admin)return json({error:"Admin access required."},403);
   if(action==="save-vacancy"){
