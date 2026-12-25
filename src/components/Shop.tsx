@@ -1,8 +1,10 @@
 import {useEffect,useState} from "react";
 import {money,pricing,programmes,divisions} from "../data/programmes";
+import CourseNegotiation,{type PriceOffer} from "./CourseNegotiation";
 
 type Item={id:string;title:string;price:number;individual:boolean;division:string};
-type Session={enabled:boolean;paymentsEnabled:boolean;account:{email:string;name:string}|null};
+type Session={enabled:boolean;paymentsEnabled:boolean;courseCommerceEnabled:boolean;account:{email:string;name:string}|null};
+type InstallmentInfo={orderReference:string;balanceAmountKobo:number;balanceDueAt:string};
 const cartKey="protechy-course-cart";
 const productItem=(id:string,individual:boolean):Item|null=>{
   const product=programmes.find(p=>p.id===id);if(!product)return null;
@@ -17,18 +19,26 @@ async function api(path:string,body?:unknown){
 }
 function signIn(){window.location.assign("/api/career-account?action=login&next=%2Fcheckout")}
 export default function Shop({page}:{page:string}){
-  const [cart,setCart]=useState<Item[]>([]),[status,setStatus]=useState(""),[session,setSession]=useState<Session|null>(null),[busy,setBusy]=useState(false),[adult,setAdult]=useState(false);
+  const [cart,setCart]=useState<Item[]>([]),[status,setStatus]=useState(""),[session,setSession]=useState<Session|null>(null),[busy,setBusy]=useState(false),[adult,setAdult]=useState(false),[offers,setOffers]=useState<PriceOffer[]>([]),[paymentPlan,setPaymentPlan]=useState<"full"|"installment">("full"),[installmentInfo,setInstallmentInfo]=useState<InstallmentInfo|null>(null);
   const total=cart.reduce((sum,item)=>sum+item.price,0);
-  const installmentSubject=encodeURIComponent("Request 50/50 ProTechy course payment plan");
-  const installmentBody=encodeURIComponent(`Hello ProTechy,\n\nI would like to request the 50/50 payment option for these courses:\n${cart.map(item=>`- ${item.title} (${item.individual?"one-on-one mentorship":"group class"}) — ${money(item.price)}`).join("\n")}\n\nTotal: ${money(total)}\nSuggested deposit (50%): ${money(Math.ceil(total/2))}\nSuggested balance: ${money(total-Math.ceil(total/2))}, due within 30 days.\n\nPlease confirm availability and send the secure payment instructions. I understand that my enrolment is not confirmed until ProTechy confirms the plan and payment.`);
+  const selection=cart.map(({id,individual})=>({id,individual}));
+  const activeOffer=offers.find(offer=>Array.isArray(offer.items)&&offer.items.length===selection.length&&offer.items.every((item,index)=>item.id===selection[index]?.id&&item.individual===selection[index]?.individual))||null;
+  const offerExpired=activeOffer?.status==="approved"&&!!activeOffer.expires_at&&new Date(activeOffer.expires_at).getTime()<=Date.now();
+  const offerLocked=!!activeOffer&&!offerExpired&&(activeOffer.status==="pending"||activeOffer.status==="countered");
+  const approvedTotal=activeOffer?.status==="approved"&&!offerExpired?Math.round((activeOffer.approved_amount_kobo||0)/100):total;
   function save(items:Item[]){setCart(items);localStorage.setItem(cartKey,JSON.stringify(items.map(({id,individual})=>({id,individual}))));window.dispatchEvent(new Event("protechy:cart"))}
   useEffect(()=>{
     const refresh=()=>setCart(readCart());refresh();window.addEventListener("pageshow",refresh);window.addEventListener("storage",refresh);return()=>{window.removeEventListener("pageshow",refresh);window.removeEventListener("storage",refresh)};
   },[]);
   useEffect(()=>{
     if(page==="division")return;
-    api("/api/career-account?action=session").then(data=>setSession(data)).catch(()=>setSession({enabled:false,paymentsEnabled:false,account:null}));
+    api("/api/career-account?action=session").then(data=>setSession(data)).catch(()=>setSession({enabled:false,paymentsEnabled:false,courseCommerceEnabled:false,account:null}));
   },[page]);
+  useEffect(()=>{
+    if(!session?.account||!session.courseCommerceEnabled)return;
+    let active=true;api("/api/price-negotiations").then(data=>{if(active)setOffers(Array.isArray(data.offers)?data.offers:[])}).catch(()=>{});
+    return()=>{active=false};
+  },[session?.account?.email,session?.courseCommerceEnabled]);
   useEffect(()=>{
     function select(event:MouseEvent){
       const button=(event.target as Element).closest<HTMLElement>("[data-add]");if(!button)return;
@@ -45,7 +55,8 @@ export default function Shop({page}:{page:string}){
     let active=true;setBusy(true);setStatus("Checking your payment with Paystack…");
     api("/api/paystack?action=verify&reference="+encodeURIComponent(reference)).then(data=>{
       if(!active)return;
-      if(data.paid){save([]);setStatus("Payment confirmed. Your courses are now in your account.")}
+      if(data.paid){save([]);setInstallmentInfo(null);setStatus("Payment confirmed. Your courses are now in your account.")}
+      else if(data.depositPaid){setInstallmentInfo({orderReference:data.orderReference,balanceAmountKobo:data.balanceAmountKobo,balanceDueAt:data.balanceDueAt});setStatus(data.message||"Deposit confirmed. Your remaining balance is due within 30 days.")}
       else setStatus(data.message||"Payment is not confirmed yet. Your account will update when Paystack confirms it.");
     }).catch(error=>{if(active)setStatus(error.message||"Payment verification is temporarily unavailable. Check your account again shortly.")}).finally(()=>{if(active)setBusy(false)});
     return()=>{active=false};
@@ -55,9 +66,15 @@ export default function Shop({page}:{page:string}){
     if(!session?.enabled){setStatus("Account sign-in is not configured for this website yet.");return}
     if(!session.account){signIn();return}
     if(!cart.length||busy)return;
+    if(offerLocked){setStatus("Payment is locked while ProTechy reviews or you respond to your offer.");return}
     setBusy(true);setStatus("");
-    try{const data=await api("/api/paystack?action=initialize",{items:cart.map(item=>({id:item.id,individual:item.individual}))});if(typeof data.authorization_url!=="string")throw new Error("Paystack checkout could not be opened.");window.location.assign(data.authorization_url)}
+    try{const data=await api("/api/paystack?action=initialize",{items:selection,...(activeOffer?.status==="approved"&&!offerExpired?{offerId:activeOffer.id}:{}),paymentPlan:paymentPlan==="installment"&&approvedTotal>=50000?"installment":"full"});if(typeof data.authorization_url!=="string")throw new Error("Paystack checkout could not be opened.");window.location.assign(data.authorization_url)}
     catch(error){setStatus(error instanceof Error?error.message:"Checkout could not be started. Please try again.");setBusy(false)}
+  }
+  async function payBalance(orderReference:string){
+    if(busy)return;setBusy(true);setStatus("");
+    try{const data=await api("/api/paystack?action=initialize-balance",{orderReference});if(typeof data.authorization_url!=="string")throw new Error("The balance checkout could not be opened.");window.location.assign(data.authorization_url)}
+    catch(error){setStatus(error instanceof Error?error.message:"The balance checkout could not be opened.");setBusy(false)}
   }
   if(page==="division")return <p className="muted" role="status">{status}{status&&<> · <a href="/cart">View cart ({cart.length})</a></>}</p>;
   return <article className="panel shop-panel">
@@ -65,14 +82,15 @@ export default function Shop({page}:{page:string}){
     {page==="cart"&&<h2>Your course cart</h2>}
     {cart.length? <>
       {cart.map((item,index)=><div className="row line" key={item.id+"-"+index}><span><strong>{item.title}</strong><br/><small>{item.division} · {item.individual?"One-on-one mentorship":"Group class"}</small></span><strong>{money(item.price)}</strong><button className="outline small" onClick={()=>save(cart.filter((_,i)=>i!==index))}>Remove</button></div>)}
-      <h2>Total {money(total)}</h2>
+      <h2>Total {money(approvedTotal)}{activeOffer?.status==="approved"&&!offerExpired&&<span className="tag">Approved offer</span>}</h2>
+      {installmentInfo&&<div className="installment-confirmed" role="status"><strong>Your 50% deposit is confirmed.</strong><span>Balance {money(installmentInfo.balanceAmountKobo/100)} due by {new Date(installmentInfo.balanceDueAt).toLocaleDateString("en-NG")}.</span><button className="pill" type="button" disabled={busy} onClick={()=>payBalance(installmentInfo.orderReference)}>{busy?"Opening checkout…":"Pay remaining balance"}</button><small>Your courses will appear in your account after the balance is confirmed.</small></div>}
+      <CourseNegotiation items={selection} total={total} enabled={!!session?.courseCommerceEnabled} account={!!session?.account} offer={activeOffer} onChange={offer=>setOffers(old=>[offer,...old.filter(item=>item.id!==offer.id)])}/>
       {page==="cart"?<a className="pill" href="/checkout">Continue to checkout</a>:<>
         {session?.account&&<p>Paying as <strong>{session.account.email}</strong></p>}
         <label className="dna-consent"><input type="checkbox" checked={adult} onChange={event=>setAdult(event.target.checked)}/><span>I am an adult learner or the parent/guardian authorised to pay for this enrolment.</span></label>
         {!session?<p role="status">Checking account availability…</p>:!session.enabled?<p role="alert">Account setup is incomplete. Online checkout is unavailable until Google sign-in and Supabase are configured.</p>:!session.account?<button className="google-signin" onClick={signIn} type="button"><span className="google-g" aria-hidden="true">G</span>Sign in with Google to continue</button>:!session.paymentsEnabled?<p role="alert">Paystack checkout is not configured for this site yet.</p>:null}
-        <button className="pill" disabled={!session?.account||!session.paymentsEnabled||!adult||busy} onClick={checkout}>{busy?"Opening secure checkout…":"Pay securely with Paystack"}</button>
-        <a className="outline installment-request" href={`mailto:protechyx@gmail.com?subject=${installmentSubject}&body=${installmentBody}`}>Request 50% deposit + 30-day balance</a>
-        <p className="muted installment-note">ProTechy will confirm the installment plan and send secure payment instructions. A request alone does not reserve a place or mark a course as paid.</p>
+        {session?.courseCommerceEnabled&&approvedTotal>=50000&&<fieldset className="payment-plan-picker"><legend>Choose how to pay</legend><label><input type="radio" name="payment-plan" checked={paymentPlan==="full"} onChange={()=>setPaymentPlan("full")}/>Pay in full · {money(approvedTotal)}</label><label><input type="radio" name="payment-plan" checked={paymentPlan==="installment"} onChange={()=>setPaymentPlan("installment")}/>Two payments · {money(Math.ceil(approvedTotal/2))} now, balance in 30 days</label><p className="muted">Courses are added to your account after the full balance is paid. No extra charge is added by ProTechy for this schedule.</p></fieldset>}
+        <button className="pill" disabled={!session?.account||!session.paymentsEnabled||!adult||busy||offerLocked} onClick={checkout}>{busy?"Opening secure checkout…":offerLocked?"Payment locked until offer approval":"Pay securely with Paystack"}</button>
       </>}
     </>:<p>Your cart is empty. <a href="/programmes">Browse courses and programmes →</a></p>}
     {status&&<p role="status" className="career-error">{status}</p>}
