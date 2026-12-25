@@ -44,8 +44,9 @@ export const families: Family[] = [
 ];
 
 export type Role = {id:string;family:string;name:string;description:string;task:string;challenge:string;skills:string[];project:string;course?:string;quest?:string;};
+const familyQuests:Record<string,string>={software:"se",design:"ux",data:"data",ai:"ai",security:"security",cloud:"cloud",it:"it",product:"pm",business:"business",quality:"quality",hardware:"hardware",creative:"creative",enablement:"enablement"};
 function role(family:string,id:string,name:string,description:string,task:string,challenge:string,skills:string,project:string,course?:string,quest?:string):Role {
-  return {family,id,name,description,task,challenge,skills:skills.split(", "),project,course,quest};
+  return {family,id,name,description,task,challenge,skills:skills.split(", "),project,course,quest:quest||familyQuests[family]};
 }
 export const roles:Role[] = [
   role("software","frontend","Frontend Developer","Build the parts of websites that people see and interact with.","Make a page look good and respond to clicks","Make a website work across phones and computers","HTML, CSS, JavaScript, accessibility","Build a responsive portfolio page","upgrade-frontend-development","se"),
