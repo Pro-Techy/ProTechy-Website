@@ -19,7 +19,7 @@ function RoleCard({role,school,task,project,rank}:{role:Role;school:boolean;task
     <div><strong>Try it out</strong><p>{role.project}.</p></div>
     <div className="actions">
       <a className="outline small" href={link.href}>{link.label} →</a>
-      {role.quest&&<a className="pill small" href={"/quest?role="+role.quest}>Try related Career Quest</a>}
+      {role.quest&&<a className="pill small" href={"/quest?role="+role.quest+"&career="+role.id+"&source=dna"}>Explore this path in Career Quest</a>}
     </div>
   </article>;
 }
@@ -110,6 +110,13 @@ export default function CareerAssessment(){
   const total=questionPlan(answers).length;
   const stage=answers[0]?.choices[0];
   useEffect(()=>{if(previousLength.current!==answers.length){heading.current?.focus({preventScroll:true});heading.current?.scrollIntoView({block:"start",behavior:"instant"});previousLength.current=answers.length}},[answers.length]);
+  useEffect(()=>{
+    if(!answers.length||nextQuestion(answers))return;
+    try{
+      const recommendations=analyse(answers).recommendations.map(item=>item.role).filter(role=>role.quest).map(role=>role.id);
+      sessionStorage.setItem("protechy-career-dna-recommendations",JSON.stringify(recommendations));
+    }catch{}
+  },[answers]);
   function toggle(id:string){
     if(!q)return;
     if(q.max===1||id==="unsure"){setSelection([id]);return}
@@ -125,7 +132,7 @@ export default function CareerAssessment(){
     setSelection(answers[answers.length-1].choices);
     setAnswers(old=>old.slice(0,-1));setShowDirectory(false);
   }
-  function restart(){setAuthError(false);setAnswers([]);setSelection([]);setShowDirectory(false)}
+  function restart(){setAuthError(false);setAnswers([]);setSelection([]);setShowDirectory(false);try{sessionStorage.removeItem("protechy-career-dna-recommendations")}catch{}}
   if(q){
     const isDiscovery=q.id==="interests"||q.id==="outcomes";
     // The denominator becomes exact after broad discovery determines which follow-ups appear.
