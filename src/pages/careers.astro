@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageBand from "../components/PageBand.astro";
+import CareerOpenings from "../components/CareerOpenings";
+---
+<BaseLayout>
+  <PageBand title="Careers at ProTechy" description="Explore open roles or apply to teach technology skills with our learning community." />
+  <section class="wrap"><CareerOpenings client:load /></section>
+</BaseLayout>
