@@ -46,6 +46,6 @@ const divisionNames: Record<string,string> = {finkids:'Finkids', techkids:'Tech 
     cart.push({id:button.dataset.negotiate||'',individual});
     localStorage.setItem(cartKey,JSON.stringify(cart));
     window.dispatchEvent(new Event('protechy:cart'));
-    window.location.assign('/checkout');
+    window.location.assign('/checkout#offer-heading');
   }));
 </script>
