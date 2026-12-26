@@ -76,12 +76,20 @@ export default function Shop({page}:{page:string}){
     try{const data=await api("/api/paystack?action=initialize-balance",{orderReference});if(typeof data.authorization_url!=="string")throw new Error("The balance checkout could not be opened.");window.location.assign(data.authorization_url)}
     catch(error){setStatus(error instanceof Error?error.message:"The balance checkout could not be opened.");setBusy(false)}
   }
+  function removeItem(index:number){
+    const item=cart[index];save(cart.filter((_,i)=>i!==index));
+    if(item){const message=item.title+" removed from your cart.";setStatus(message);window.dispatchEvent(new CustomEvent("protechy:feedback",{detail:{message}}))}
+  }
+  function choosePaymentPlan(plan:"full"|"installment"){
+    setPaymentPlan(plan);
+    setStatus(plan==="installment"?"Split payment selected: 50% now and the remaining balance within 30 days.":"Full payment selected.");
+  }
   if(page==="division")return <p className="muted" role="status">{status}{status&&<> · <a href="/cart">View cart ({cart.length})</a></>}</p>;
   return <article className="panel shop-panel">
     {page==="checkout"&&<><h2>Secure checkout</h2><p className="muted">Payments are processed securely by Paystack. Your purchase is added to your account after payment is verified.</p></>}
     {page==="cart"&&<h2>Your course cart</h2>}
     {cart.length? <>
-      {cart.map((item,index)=><div className="row line" key={item.id+"-"+index}><span><strong>{item.title}</strong><br/><small>{item.division} · {item.individual?"One-on-one mentorship":"Group class"}</small></span><strong>{money(item.price)}</strong><button className="outline small" onClick={()=>save(cart.filter((_,i)=>i!==index))}>Remove</button></div>)}
+      {cart.map((item,index)=><div className="row line" key={item.id+"-"+index}><span><strong>{item.title}</strong><br/><small>{item.division} · {item.individual?"One-on-one mentorship":"Group class"}</small></span><strong>{money(item.price)}</strong><button className="outline small" onClick={()=>removeItem(index)}>Remove</button></div>)}
       <h2>Total {money(approvedTotal)}{activeOffer?.status==="approved"&&!offerExpired&&<span className="tag">Approved offer</span>}</h2>
       {installmentInfo&&<div className="installment-confirmed" role="status"><strong>Your 50% deposit is confirmed.</strong><span>Balance {money(installmentInfo.balanceAmountKobo/100)} due by {new Date(installmentInfo.balanceDueAt).toLocaleDateString("en-NG")}.</span><button className="pill" type="button" disabled={busy} onClick={()=>payBalance(installmentInfo.orderReference)}>{busy?"Opening checkout…":"Pay remaining balance"}</button><small>Your courses will appear in your account after the balance is confirmed.</small></div>}
       <CourseNegotiation items={selection} total={total} enabled={!!session?.courseCommerceEnabled} account={!!session?.account} offer={activeOffer} onChange={offer=>setOffers(old=>[offer,...old.filter(item=>item.id!==offer.id)])}/>
@@ -90,7 +98,7 @@ export default function Shop({page}:{page:string}){
         {session?.account&&<p>Paying as <strong>{session.account.email}</strong></p>}
         <label className="dna-consent"><input type="checkbox" checked={adult} onChange={event=>setAdult(event.target.checked)}/><span>I am an adult learner or the parent/guardian authorised to pay for this enrolment.</span></label>
         {!session?<p role="status">Checking account availability…</p>:!session.enabled?<p role="alert">Account setup is incomplete. Online checkout is unavailable until Google sign-in and Supabase are configured.</p>:!session.account?<button className="google-signin" onClick={signIn} type="button"><span className="google-g" aria-hidden="true">G</span>Sign in with Google to continue</button>:!session.paymentsEnabled?<p role="alert">Paystack checkout is not configured for this site yet.</p>:null}
-        {session?.courseCommerceEnabled&&approvedTotal>=50000&&<fieldset className="payment-plan-picker"><legend>Choose how to pay</legend><label><input type="radio" name="payment-plan" checked={paymentPlan==="full"} onChange={()=>setPaymentPlan("full")}/>Pay in full · {money(approvedTotal)}</label><label><input type="radio" name="payment-plan" checked={paymentPlan==="installment"} onChange={()=>setPaymentPlan("installment")}/>Two payments · {money(Math.ceil(approvedTotal/2))} now, balance in 30 days</label><p className="muted">Courses are added to your account after the full balance is paid. No extra charge is added by ProTechy for this schedule.</p></fieldset>}
+        {session?.courseCommerceEnabled&&approvedTotal>=50000?<fieldset className="payment-plan-picker"><legend>Choose how to pay</legend><label><input type="radio" name="payment-plan" checked={paymentPlan==="full"} onChange={()=>choosePaymentPlan("full")}/>Pay in full · {money(approvedTotal)}</label><label><input type="radio" name="payment-plan" checked={paymentPlan==="installment"} onChange={()=>choosePaymentPlan("installment")}/>Two payments · {money(Math.ceil(approvedTotal/2))} now, balance in 30 days</label><p className="muted">Courses are added to your account after the full balance is paid. No extra charge is added by ProTechy for this schedule.</p></fieldset>:session?.courseCommerceEnabled?<section className="course-negotiation installment-plan-note" role="status"><p className="eyebrow align-left">Payment plan</p><h3>Two payments at checkout</h3><p>Split payment is available when your cart reaches ₦50,000. Your current cart is {money(approvedTotal)}. Add another course or use an approved offer to reach the minimum. You can still pay in full with Paystack.</p></section>:null}
         <button className="pill" disabled={!session?.account||!session.paymentsEnabled||!adult||busy||offerLocked} onClick={checkout}>{busy?"Opening secure checkout…":offerLocked?"Payment locked until offer approval":"Pay securely with Paystack"}</button>
       </>}
     </>:<p>Your cart is empty. <a href="/programmes">Browse courses and programmes →</a></p>}
