@@ -79,6 +79,17 @@ const description = descriptions[path] || 'Explore practical technology educatio
     </div>
   </header>
   <main id="main"><slot /></main>
+  {!['/admin', '/career-admin', '/event-admin', '/course-admin', '/hiring-admin'].includes(path) && <dialog class="explore-prompt" data-explore-prompt aria-labelledby="explore-prompt-title">
+    <button class="explore-prompt-close" type="button" data-explore-prompt-dismiss aria-label="Close welcome prompt">×</button>
+    <p class="explore-prompt-kicker">A good first step</p>
+    <h2 id="explore-prompt-title">Find your place in tech.</h2>
+    <p class="explore-prompt-copy">Discover a path that fits you with Career DNA, then try a real-world challenge in Career Quest.</p>
+    <div class="explore-prompt-actions">
+      <a class="pill" href="/find#assessment" data-explore-prompt-dismiss>Explore Career DNA <span aria-hidden="true">→</span></a>
+      <a class="outline" href="/quest" data-explore-prompt-dismiss>Try Career Quest <span aria-hidden="true">→</span></a>
+    </div>
+    <button class="explore-prompt-later" type="button" data-explore-prompt-dismiss>Maybe later</button>
+  </dialog>}
   <footer>
     <div class="container footer-grid">
       <div class="footer-brand"><a href="/" aria-label="ProTechy home"><img src="/logo.avif" alt="ProTechy" width="150" /></a><p>Empowering the next generation of tech leaders through accessible, high quality education.</p></div>
@@ -143,6 +154,28 @@ const description = descriptions[path] || 'Explore practical technology educatio
         target.classList.add('reveal-on-scroll');
         observer.observe(target);
       });
+    }
+
+    const explorePrompt = document.querySelector<HTMLDialogElement>('[data-explore-prompt]');
+    const explorePromptKey = 'protechy-explore-prompt-seen-v1';
+    if (explorePrompt) {
+      try {
+        if (!localStorage.getItem(explorePromptKey)) {
+          window.setTimeout(() => {
+            if (!document.hidden && !explorePrompt.open) explorePrompt.showModal();
+          }, 5200);
+        }
+      } catch {
+        window.setTimeout(() => { if (!document.hidden && !explorePrompt.open) explorePrompt.showModal(); }, 5200);
+      }
+      const dismissExplorePrompt = () => {
+        try { localStorage.setItem(explorePromptKey, 'yes'); } catch {}
+        if (explorePrompt.open) explorePrompt.close();
+      };
+      explorePrompt.querySelectorAll('[data-explore-prompt-dismiss]').forEach(control => {
+        control.addEventListener('click', dismissExplorePrompt);
+      });
+      explorePrompt.addEventListener('close', dismissExplorePrompt);
     }
 
     function refreshHeader() {

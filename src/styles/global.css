@@ -936,3 +936,44 @@ html[data-theme="dark"] .dna-result-card{background:#211b2d}
 @media(prefers-reduced-motion:reduce){
   .reveal-on-scroll{opacity:1!important;transform:none!important}
 }
+
+
+/* Stronger purple-lilac contrast throughout the dark theme. */
+html[data-theme="dark"] main{color:#e1d7f2}
+html[data-theme="dark"] main :is(p,small,li,label,dt,dd,summary,time,.muted){color:#d5c8ed}
+html[data-theme="dark"] main :is(h1,h2,h3,h4,.section-title,.eyebrow,.text-link,.event-card-cta,.event-row time,.career-list-heading){color:#cdb4ff}
+html[data-theme="dark"] :is(.hero,.page-band,.final-cta) :is(h1,h2,h3,.hero-copy p,.page-band p,.cta-copy p){color:#fff}
+html[data-theme="dark"] :is(.career-error,.career-success,.offer-approved,.installment-confirmed,.installment-account-card) :is(p,small,strong){color:inherit}
+html[data-theme="dark"] :is(.panel,.division-card,.course-card,.event-card,.audience-card,.story-panel,.quest-dna-paths,.quest-dna-prompt,.career-record-list,.career-record,.career-save,.dna-panel,.dna-result-card,.dna-ai,.event-registration,.course-negotiation,.course-offer-admin,.admin-hub-card,.vacancy-card,.application-card){box-shadow:0 5px 24px #9b74dc25,0 0 18px #9b74dc18}
+html[data-theme="dark"] :is(.panel,.division-card,.course-card,.event-card,.audience-card,.story-panel,.quest-dna-paths,.quest-dna-prompt,.career-record-list,.career-record,.career-save,.dna-panel,.dna-result-card,.dna-ai,.event-registration,.course-negotiation,.course-offer-admin,.admin-hub-card,.vacancy-card,.application-card):hover{box-shadow:0 12px 34px #a37de04a,0 0 28px #a37de04a}
+html[data-theme="dark"] :is(.pill,.gold,.hero .pill){box-shadow:0 0 22px #aa84ff77,0 7px 22px #6b45ac66}
+html[data-theme="dark"] :is(.pill,.gold,.hero .pill):hover{box-shadow:0 0 32px #ba9affaa,0 10px 28px #6b45ac77}
+@media(prefers-reduced-motion:no-preference){
+  html[data-theme="dark"] .hero .pill{animation:protechy-cta-glow 3s ease-in-out infinite alternate}
+}
+@keyframes protechy-cta-glow{from{box-shadow:0 0 14px #aa84ff55,0 7px 22px #6b45ac55}to{box-shadow:0 0 32px #bd9dffb0,0 7px 24px #6b45ac77}}
+
+/* First-visit Career DNA and Career Quest prompt. */
+.explore-prompt{position:fixed;inset:0;margin:auto;width:min(460px,calc(100% - 28px));max-height:min(90dvh,560px);overflow:auto;padding:30px;border:1px solid #d8c9f0;border-radius:24px;background:#fff;color:#211b2b;box-shadow:0 24px 100px #24104445,0 0 36px #986ce933}
+.explore-prompt::backdrop{background:#16082dcc;backdrop-filter:blur(7px)}
+.explore-prompt-close{position:absolute;top:12px;right:14px;display:grid;place-items:center;width:38px;height:38px;border:1px solid #e4dced;border-radius:50%;background:#fff;color:#4a209b;font-size:25px;line-height:1}
+.explore-prompt-kicker{margin:4px 46px 8px 0;color:#6b43b0;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.explore-prompt h2{max-width:14ch;color:#421f93;font-size:clamp(30px,7vw,40px);line-height:1.04}
+.explore-prompt-copy{margin-top:12px;color:#514a63;font-size:15px;line-height:1.6}
+.explore-prompt-actions{display:grid;gap:10px;margin-top:20px}
+.explore-prompt-actions>*{width:100%}
+.explore-prompt-later{display:block;margin:12px auto 0;padding:8px 12px;border:0;background:transparent;color:#625b70;font:600 13px var(--font-inter)}
+.explore-prompt-close:hover,.explore-prompt-later:hover{color:#6d3cde}
+html[data-theme="dark"] .explore-prompt{background:#211b2d;border-color:#705d93;color:#f5f2fb;box-shadow:0 26px 100px #000b,0 0 42px #a17bff65}
+html[data-theme="dark"] .explore-prompt h2,html[data-theme="dark"] .explore-prompt-kicker{color:#d1b7ff}
+html[data-theme="dark"] .explore-prompt-copy{color:#e0d5f1}
+html[data-theme="dark"] .explore-prompt-close{background:#302544;color:#e2d0ff;border-color:#514266;box-shadow:0 0 16px #a17bff45}
+html[data-theme="dark"] .explore-prompt-later{color:#cbbbe4}
+@media(max-width:550px){
+  .explore-prompt{padding:24px 20px;border-radius:22px}
+  .explore-prompt h2{font-size:32px}
+  .explore-prompt-actions{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme="dark"] .hero .pill{animation:none}
+}
