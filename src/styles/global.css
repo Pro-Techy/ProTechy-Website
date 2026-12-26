@@ -902,3 +902,37 @@ html[data-theme="dark"] .success-text{color:#86e2a6!important}
 html[data-theme="dark"] .offer-approved,html[data-theme="dark"] .installment-confirmed,html[data-theme="dark"] .installment-account-card{background:#183223;border-color:#39764d;color:#c5f4d1}
 html[data-theme="dark"] :is(a,button,input,select,textarea):focus-visible{outline-color:#c2a8ff;box-shadow:0 0 0 5px #9b6cff38}
 @media(prefers-reduced-motion:reduce){.theme-toggle{transition:none}}
+
+
+/* Close remaining light-only surfaces in dark mode. */
+html[data-theme="dark"] :is(.story-panel,.quest-dna-paths,.quest-dna-prompt,.audience-card,.career-save,.career-record-list,.career-record,.career-signed,.career-admin-stats>div,.dna-directory-item,.dna-ai,.dna-ai-insight,.dna-roadmap,.dna-evidence,.story-pillars article,.career-record-body,.saved-report dl>div,.offer-admin-items,.site-feedback,.event-admin-row,.application-card,.vacancy-editor){background:#1d1928;border-color:#433a52;color:#f5f2fb}
+html[data-theme="dark"] .story-panel,html[data-theme="dark"] .quest-dna-paths,html[data-theme="dark"] .quest-dna-prompt{background:linear-gradient(135deg,#211b2c,#1b1724);box-shadow:0 12px 34px #0005,0 0 28px #8b63db20}
+html[data-theme="dark"] .story-pillars article,html[data-theme="dark"] .audience-icon,html[data-theme="dark"] .dna-role-icon,html[data-theme="dark"] .dna-directory-item .dna-result-card{background:#292238;border-color:#4b405d}
+html[data-theme="dark"] :is(.story-panel>div:first-child>p:last-child,.story-pillars p,.audience-card p,.contact-card>p:not(.eyebrow),.dna-ai-heading p,.dna-result-card p,.dna-evidence p,.saved-report dd,.career-record summary>div span,.career-signed span,.career-admin-stats span,.site-feedback){color:#d1cada}
+html[data-theme="dark"] :is(.story-pillars h3,.story-pillars span,.audience-card h3,.quest-dna-paths h2,.quest-dna-prompt h2,.quest-library>h2,.quest-intro h2,.career-save h2,.career-record summary,.saved-report dt,.career-admin-stats strong,.dna-directory-item summary,.dna-ai-report h4,.dna-kicker,.dna-evidence){color:#d9caff}
+html[data-theme="dark"] .dna-ai{background:linear-gradient(135deg,#2a2140,#201a2d);border-color:#514266}
+html[data-theme="dark"] .dna-ai-insight{background:#171421;border:1px solid #40364f}
+html[data-theme="dark"] .dna-roadmap{background:#211b2d;border-color:#493e5a}
+html[data-theme="dark"] .offer-admin-items{background:#292238}
+html[data-theme="dark"] .career-success{background:#183223;border-color:#39764d;color:#c5f4d1}
+html[data-theme="dark"] .career-error{background:#3b1e29;border-color:#704050;color:#ffdce4}
+html[data-theme="dark"] .career-tag{background:#302544;color:#e0d3ff}
+html[data-theme="dark"] .site-feedback{background:#211c2d;border-color:#514366;box-shadow:0 12px 36px #0008,0 0 24px #8e64dc30}
+html[data-theme="dark"] .google-signin{background:#f8f7fb;color:#292536;border-color:#d7d4dc}
+html[data-theme="dark"] .event-registration-form>label,html[data-theme="dark"] .tutor-form>label,html[data-theme="dark"] .dna-search label{color:#d9caff}
+html[data-theme="dark"] .site-header .logo{filter:drop-shadow(0 0 10px #a98aff22)}
+html[data-theme="dark"] .event-card img{background:#16121e}
+html[data-theme="dark"] .hero-float-card{box-shadow:0 12px 34px #0005,0 0 22px #a589ff2a,inset 0 1px #ffffff30}
+html[data-theme="dark"] .dna-option-copy small,html[data-theme="dark"] .dna-directory-item summary span{color:#bbb3c9}
+html[data-theme="dark"] .dna-result-card{background:#211b2d}
+@media(prefers-reduced-motion:no-preference){
+  .reveal-on-scroll{opacity:0;transform:translateY(18px);transition:opacity .58s ease,transform .58s cubic-bezier(.2,.7,.2,1)}
+  .reveal-on-scroll.is-revealed{opacity:1;transform:translateY(0)}
+  .reveal-on-scroll.is-revealed:nth-child(3n+2){transition-delay:70ms}
+  .reveal-on-scroll.is-revealed:nth-child(3n){transition-delay:130ms}
+  .hero{background-size:180% 180%;animation:protechy-ambient-glow 20s ease-in-out infinite alternate}
+}
+@keyframes protechy-ambient-glow{from{background-position:0% 50%}to{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){
+  .reveal-on-scroll{opacity:1!important;transform:none!important}
+}
