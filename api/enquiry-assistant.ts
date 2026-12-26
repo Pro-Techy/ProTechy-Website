@@ -77,10 +77,20 @@ export async function POST(request:Request){
         input:[...history,{role:"user",content:message.trim()}]
       })
     });
-    if(!response.ok)return json({error:"I could not answer just now. Please try again or email "+supportEmail+"."},502);
+    if(!response.ok){
+      let providerError:any=null;try{providerError=await response.json()}catch{}
+      console.error("[enquiry-assistant] OpenAI request failed",{status:response.status,code:typeof providerError?.error?.code==="string"?providerError.error.code:undefined,type:typeof providerError?.error?.type==="string"?providerError.error.type:undefined,requestId:response.headers.get("x-request-id")||undefined});
+      return json({error:"I could not answer just now. Please try again or email "+supportEmail+"."},502);
+    }
     const data=await response.json();
     const answer=(data.output??[]).flatMap((item:any)=>item.type==="message"?item.content??[]:[]).filter((part:any)=>part.type==="output_text").map((part:any)=>part.text).join("").trim();
-    if(data.status!=="completed"||!answer||answer.length>2500)return json({error:"I could not finish that answer. Please try again or email "+supportEmail+"."},502);
+    if(data.status!=="completed"||!answer||answer.length>2500){
+      console.error("[enquiry-assistant] OpenAI returned no usable answer",{status:data.status||"unknown",reason:data.incomplete_details?.reason||undefined,outputCount:Array.isArray(data.output)?data.output.length:0});
+      return json({error:"I could not finish that answer. Please try again or email "+supportEmail+"."},502);
+    }
     return json({answer});
-  }catch{return json({error:"The assistant is temporarily unavailable. Please email "+supportEmail+"."},502)}
+  }catch(error){
+    console.error("[enquiry-assistant] Request failed",{name:error instanceof Error?error.name:"unknown"});
+    return json({error:"The assistant is temporarily unavailable. Please email "+supportEmail+"."},502);
+  }
 }
