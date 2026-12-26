@@ -128,6 +128,23 @@ const description = descriptions[path] || 'Explore practical technology educatio
     });
     refreshThemeButton();
 
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+      const targets = document.querySelectorAll<HTMLElement>(
+        'main .section:not(.hero), main .division-card, main .event-card, main .audience-card, main .course-card, main .panel'
+      );
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      }, { threshold: 0.08, rootMargin: '0px 0px -36px 0px' });
+      targets.forEach(target => {
+        target.classList.add('reveal-on-scroll');
+        observer.observe(target);
+      });
+    }
+
     function refreshHeader() {
       let name = '', count = 0;
       try {
