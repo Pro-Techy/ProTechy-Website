@@ -178,6 +178,23 @@ const description = descriptions[path] || 'Explore practical technology educatio
       explorePrompt.addEventListener('close', dismissExplorePrompt);
     }
 
+    const glowTarget = (node: EventTarget | null) => node instanceof Element
+      ? node.closest<HTMLElement>('a:not(.skip-link),button,[role="button"],summary,input,select,textarea')
+      : null;
+    let glowResetTimer = 0;
+    const pulseGlow = (target: HTMLElement | null) => {
+      if (!target || target.matches(':disabled,[aria-disabled="true"]')) return;
+      target.classList.remove('ui-glow-pulse');
+      void target.offsetWidth;
+      target.classList.add('ui-glow-pulse');
+      window.clearTimeout(glowResetTimer);
+      glowResetTimer = window.setTimeout(() => target.classList.remove('ui-glow-pulse'), 560);
+    };
+    document.addEventListener('pointerdown', event => pulseGlow(glowTarget(event.target)), { passive: true });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') pulseGlow(glowTarget(event.target));
+    });
+
     function refreshHeader() {
       let name = '', count = 0;
       try {
