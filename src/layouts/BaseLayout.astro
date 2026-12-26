@@ -5,13 +5,25 @@ import '@fontsource/poppins';
 import '../styles/global.css';
 import { House, BookOpen, Compass, ShoppingCart, User } from '@lucide/astro';
 import { divisions } from '../data/programmes';
-const links = [['/','Home'],['/about','About'],['/programmes','Programmes'],['/find','Career DNA'],['/quest','Career Quest'],['/events','Events'],['/careers','Careers']];
+const links = [['/','Home'],['/about','About'],['/programmes','Programmes'],['/find','Career DNA'],['/quest','Career Quest'],['/events','Events'],['/careers','Careers'],['/contact','Contact']];
 const dock = [['/','Home',House],['/programmes','Programmes',BookOpen],['/cart','Cart',ShoppingCart],['/find','Find',Compass],['/account','Me',User]] as const;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const inDivision = divisions.some(d => path === '/' + d.slug);
 const active = (href: string) => path === href || (href === '/programmes' && (inDivision || path === '/programs'));
 const title = links.find(([href]) => path === href)?.[1] || divisions.find(d => path === '/' + d.slug)?.name || path.slice(1).replace(/^./, s => s.toUpperCase());
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const descriptions: Record<string,string> = {
+  '/': 'Practical technology education for children, students, professionals and organisations. Learn, build and grow with ProTechy.',
+  '/about': 'Learn how ProTechy grew from Product Academy into a technology education and solutions organisation.',
+  '/programmes': 'Explore ProTechy courses, learning divisions and technology services for learners and organisations.',
+  '/find': 'Explore tech careers with ProTechy Career DNA and find paths that fit your interests and experience.',
+  '/quest': 'Try practical technology missions with ProTechy Career Quest and explore what different roles involve.',
+  '/events': 'Explore ProTechy workshops, classes and community events.',
+  '/careers': 'Explore current ProTechy opportunities or apply to teach technology skills.',
+  '/contact': 'Contact ProTechy for support, partnerships, programmes and general enquiries.',
+  '/consult': 'Explore technology and business consulting services from ProTechy.'
+};
+const description = descriptions[path] || 'Explore practical technology education and services from ProTechy.';
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -20,7 +32,13 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <link rel="icon" type="image/avif" href="/logo.avif" />
   <link rel="canonical" href={canonicalURL} />
-  <meta name="description" content="Empowering the next generation of tech leaders through accessible, high quality education." />
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#421f93" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ProTechy" />
+  <meta property="og:title" content={path === '/' ? 'Learn Today. Build Tomorrow. | ProTechy' : title + ' | ProTechy'} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonicalURL.href} />
   {(path === "/admin" || path === "/career-admin" || path === "/event-admin" || path === "/course-admin" || path === "/hiring-admin") && <meta name="robots" content="noindex,nofollow" />}
   <meta name="generator" content={Astro.generator} />
   <title>{path === '/' ? 'Learn Today. Build Tomorrow. | ProTechy' : title + ' | ProTechy'}</title>
@@ -53,7 +71,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       <div class="footer-brand"><a href="/" aria-label="ProTechy home"><img src="/logo.avif" alt="ProTechy" width="150" /></a><p>Empowering the next generation of tech leaders through accessible, high quality education.</p></div>
       <div><h3>For Students</h3><ul><li><a href="/programmes">Apply Now</a></li><li><a href="/programmes">Browse Programs</a></li><li><a href="/find">Find your path</a></li></ul></div>
       <div><h3>About Us</h3><ul><li><a href="/about">Our Mission</a></li><li><a href="/quest">Career Quest</a></li><li><a href="/events">Events</a></li></ul></div>
-      <div><h3>Support</h3><ul><li><a href="mailto:protechyx@gmail.com">Contact support</a></li><li><a href="/consult">Partner With Us</a></li><li><a href="/careers">Careers and tutor applications</a></li><li><a href="/privacy">Privacy Policy</a></li></ul></div>
+      <div><h3>Support</h3><ul><li><a href="/contact">Contact ProTechy</a></li><li><a href="mailto:protechyx@gmail.com">Email support</a></li><li><a href="/consult">Partner With Us</a></li><li><a href="/careers">Careers and tutor applications</a></li><li><a href="/privacy">Privacy Policy</a></li></ul></div>
     </div>
   </footer>
   <nav class="dock" aria-label="Quick navigation">

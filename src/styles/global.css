@@ -753,3 +753,34 @@ progress::-moz-progress-bar{background:var(--y);border-radius:99px}
 .quest-intro h2{color:var(--p)}
 .quest-intro h3{margin-top:6px}
 @media(max-width:550px){.quest-dna-paths,.quest-dna-prompt{padding:16px}.quest-dna-prompt>.pill{width:100%;text-align:center}}
+
+/* Clear audience routes and contact choices */
+.audience-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+.audience-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0;padding:18px;border:1px solid var(--ln);border-radius:16px;background:#fff;transition:transform .2s,box-shadow .2s,border-color .2s}
+.audience-card:hover{transform:translateY(-3px);border-color:#b9a3e9;box-shadow:0 12px 26px #6d3cde20}
+.audience-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#f0ebfa;font-size:22px}
+.audience-card h3{font-size:19px;color:var(--p)}
+.audience-card p,.contact-card>p:not(.eyebrow){font-size:14px;color:#514a63}
+.audience-card .text-link{margin-top:auto;padding-top:3px}
+.story-panel{display:grid;gap:22px;padding:clamp(18px,4vw,34px);border:1px solid var(--ln);border-radius:20px;background:linear-gradient(135deg,#fff,#f7f3ff)}
+.story-panel>div:first-child{max-width:75ch}
+.story-panel h2{margin-bottom:10px;color:var(--p);font-size:clamp(27px,4vw,38px)}
+.story-panel>div:first-child>p:last-child{color:#514a63}
+.story-pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.story-pillars article{padding:15px;border-radius:14px;background:#fff;border:1px solid #e4dced}
+.story-pillars span{font-size:12px;font-weight:700;color:var(--p)}
+.story-pillars h3{margin:4px 0;color:var(--p);font-size:20px}
+.story-pillars p{font-size:13px;color:#514a63}
+.contact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.contact-card{align-items:flex-start}
+.contact-card h2{font-size:22px;color:var(--p)}
+.contact-card .eyebrow{font-size:13px;margin:0}
+.contact-card .pill,.contact-card .outline{margin-top:auto}
+@media(max-width:880px){.audience-grid,.contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){
+  .audience-grid,.story-pillars,.contact-grid{grid-template-columns:1fr}
+  .audience-card{padding:15px}
+  .story-panel{gap:16px}
+  .contact-card .pill,.contact-card .outline{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.audience-card{transition:none}}

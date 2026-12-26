@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBand from '../components/PageBand.astro';
+---
+<BaseLayout>
+  <PageBand title="Contact" highlight="ProTechy" description="Tell us what you need help with. Choose the route that best fits your enquiry." />
+  <section class="container catalog-section contact-page">
+    <div class="contact-grid">
+      <article class="panel contact-card">
+        <p class="eyebrow align-left">Support and general enquiries</p>
+        <h2>Talk to the ProTechy team</h2>
+        <p>For help with the website, programmes or your account, email our team. Include the page or programme you are asking about so we can understand your request.</p>
+        <a class="pill" href="mailto:protechyx@gmail.com">Email protechyx@gmail.com</a>
+      </article>
+      <article class="panel contact-card">
+        <p class="eyebrow align-left">Partnerships and organisations</p>
+        <h2>Explore working together</h2>
+        <p>For consulting, organisational learning or a partnership enquiry, start with the ProTechy services page.</p>
+        <a class="outline" href="/consult">Explore consulting services</a>
+      </article>
+      <article class="panel contact-card">
+        <p class="eyebrow align-left">Teaching with ProTechy</p>
+        <h2>Apply to become a tutor</h2>
+        <p>Share your teaching area and experience through the tutor application.</p>
+        <a class="outline" href="/careers#tutor-application">View tutor applications</a>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
