@@ -1,9 +1,7 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import PageBand from "../components/PageBand.astro";
+import AdminLayout from "../layouts/AdminLayout.astro";
 import EventAdmin from "../components/EventAdmin";
 ---
-<BaseLayout>
-  <PageBand title="Event registrations" description="View and manage people registered for ProTechy events." />
-  <section class="wrap"><EventAdmin client:load /></section>
-</BaseLayout>
+<AdminLayout title="Event registrations" description="View and manage people registered for ProTechy events.">
+  <section><EventAdmin client:load /></section>
+</AdminLayout>
