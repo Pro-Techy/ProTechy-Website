@@ -12,5 +12,10 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
   site: 'https://www.protechy.com.ng',
-  integrations: [sitemap(), react()]
+  integrations: [sitemap({
+    filter: (page) => {
+      const path = new URL(page).pathname.replace(/\/+$/, '') || '/';
+      return !['/account', '/cart', '/checkout', '/admin', '/career-admin', '/course-admin', '/event-admin', '/hiring-admin'].includes(path);
+    }
+  }), react()]
 });
