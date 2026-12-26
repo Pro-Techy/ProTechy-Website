@@ -64,24 +64,33 @@ export async function POST(request:Request){
   if(!allow(ip))return json({error:"Please wait a little before sending another question. You can also email "+supportEmail+"."},429);
   const history=safeHistory(input?.history);
   try{
-    const response=await fetch("https://api.openai.com/v1/responses",{
-      method:"POST",
-      headers:{"Authorization":"Bearer "+process.env.OPENAI_API_KEY,"Content-Type":"application/json"},
-      signal:AbortSignal.timeout(15000),
-      body:JSON.stringify({
-        model:process.env.PROTECHY_ENQUIRY_AI_MODEL||"gpt-5-mini",
-        store:false,
-        max_output_tokens:500,
-        reasoning:{effort:"low"},
-        instructions:"You are the ProTechy website enquiry assistant. Answer visitor questions using only the supplied ProTechy facts. When facts do not answer a question, say you are not sure and invite them to email the human team. Never invent programme details, availability, policies, payment status, or account data. Never collect passwords, OTPs, card numbers, PINs, or sensitive personal details. Do not claim you completed a booking, application, payment, or account action. Do not provide financial, medical, or legal advice. Keep answers concise and conversational.\n\n"+siteFacts(),
-        input:[...history,{role:"user",content:message.trim()}]
-      })
-    });
-    if(!response.ok){
+    const configuredModel=process.env.PROTECHY_ENQUIRY_AI_MODEL?.trim();
+    const models=[...new Set([configuredModel||"gpt-4o-mini","gpt-4o-mini"])];
+    let response:Response|null=null;
+    for(const model of models){
+      response=await fetch("https://api.openai.com/v1/responses",{
+        method:"POST",
+        headers:{"Authorization":"Bearer "+process.env.OPENAI_API_KEY,"Content-Type":"application/json"},
+        signal:AbortSignal.timeout(15000),
+        body:JSON.stringify({
+          model,
+          store:false,
+          max_output_tokens:500,
+          instructions:"You are the ProTechy website enquiry assistant. Answer visitor questions using only the supplied ProTechy facts. When facts do not answer a question, say you are not sure and invite them to email the human team. Never invent programme details, availability, policies, payment status, or account data. Never collect passwords, OTPs, card numbers, PINs, or sensitive personal details. Do not claim you completed a booking, application, payment, or account action. Do not provide financial, medical, or legal advice. Keep answers concise and conversational.\n\n"+siteFacts(),
+          input:[...history,{role:"user",content:message.trim()}]
+        })
+      });
+      if(response.ok)break;
       let providerError:any=null;try{providerError=await response.json()}catch{}
-      console.error("[enquiry-assistant] OpenAI request failed",{status:response.status,code:typeof providerError?.error?.code==="string"?providerError.error.code:undefined,type:typeof providerError?.error?.type==="string"?providerError.error.type:undefined,requestId:response.headers.get("x-request-id")||undefined});
+      const code=typeof providerError?.error?.code==="string"?providerError.error.code:undefined;
+      if(code==="model_not_found"&&model!==models[models.length-1]){
+        console.error("[enquiry-assistant] Configured model unavailable; retrying fallback",{requestId:response.headers.get("x-request-id")||undefined});
+        continue;
+      }
+      console.error("[enquiry-assistant] OpenAI request failed",{status:response.status,code,type:typeof providerError?.error?.type==="string"?providerError.error.type:undefined,requestId:response.headers.get("x-request-id")||undefined});
       return json({error:"I could not answer just now. Please try again or email "+supportEmail+"."},502);
     }
+    if(!response?.ok)return json({error:"I could not answer just now. Please try again or email "+supportEmail+"."},502);
     const data=await response.json();
     const answer=(data.output??[]).flatMap((item:any)=>item.type==="message"?item.content??[]:[]).filter((part:any)=>part.type==="output_text").map((part:any)=>part.text).join("").trim();
     if(data.status!=="completed"||!answer||answer.length>2500){
