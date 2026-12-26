@@ -53,7 +53,11 @@ export async function POST(request:Request){
   if(!request.headers.get("content-type")?.startsWith("application/json"))return json({error:"Use JSON."},415);
   const length=Number(request.headers.get("content-length")||"0");
   if(length>12000||!request.body)return json({error:"Request too large."},413);
-  let input:any;try{input=await request.json()}catch{return json({error:"Invalid request."},400)}
+  const reader=request.body.getReader(),chunks:Uint8Array[]=[];let size=0;
+  try{
+    while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>12000){await reader.cancel();return json({error:"Request too large."},413)}chunks.push(value)}
+  }catch{return json({error:"Invalid request."},400)}
+  let input:any;try{const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}input=JSON.parse(new TextDecoder().decode(bytes))}catch{return json({error:"Invalid request."},400)}
   const message=input?.message;
   if(typeof message!=="string"||!message.trim()||message.length>700)return json({error:"Please enter a question under 700 characters."},400);
   const ip=request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()||request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||"unknown";
