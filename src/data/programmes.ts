@@ -231,13 +231,14 @@ export const programmes = [
   {
     "id": "upskills-product-management",
     "slug": "upskills",
-    "title": "Product Management",
-    "description": "Discovery, roadmaps and delivery",
-    "price": 35000,
+    "title": "Be a Product Manager",
+    "description": "A four-week intensive class with Yakubu Ibukunoluwa, running 15 February–15 March 2027. Live online via Google Meet.",
+    "price": 25000,
+    "compareAtPrice": 30000,
     "min": 0,
     "max": 99,
     "bundle": false,
-    "duration": "6 weeks"
+    "duration": "4 weeks"
   },
   {
     "id": "upskills-project-management",

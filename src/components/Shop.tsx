@@ -55,7 +55,7 @@ export default function Shop({page}:{page:string}){
     let active=true;setBusy(true);setStatus("Checking your payment with Paystack…");
     api("/api/paystack?action=verify&reference="+encodeURIComponent(reference)).then(data=>{
       if(!active)return;
-      if(data.paid){save([]);setInstallmentInfo(null);setStatus("Payment confirmed. Your courses are now in your account.")}
+      if(data.paid){save([]);setInstallmentInfo(null);setStatus("Payment confirmed. Your courses are now in your account.");if(data.redirectUrl==="https://chat.whatsapp.com/E4levX2Tzzk12LmYqzTGfz")window.location.assign(data.redirectUrl)}
       else if(data.depositPaid){setInstallmentInfo({orderReference:data.orderReference,balanceAmountKobo:data.balanceAmountKobo,balanceDueAt:data.balanceDueAt});setStatus(data.message||"Deposit confirmed. Your remaining balance is due within 30 days.")}
       else setStatus(data.message||"Payment is not confirmed yet. Your account will update when Paystack confirms it.");
     }).catch(error=>{if(active)setStatus(error.message||"Payment verification is temporarily unavailable. Check your account again shortly.")}).finally(()=>{if(active)setBusy(false)});
