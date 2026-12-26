@@ -26,8 +26,26 @@ const {division:d} = Astro.props;
         <button class="pill small" aria-pressed="false" data-age="10-12">10–12</button>
         <button class="pill small" aria-pressed="false" data-age={d.slug==='techkids'?'13-17':'13-19'}>{d.slug==='techkids'?'13–17':'13–19'}</button>
       </div>}
+      <div class="catalog-controls" role="search" aria-label="Find a programme">
+        <label>Search courses and skills
+          <input id="catalog-search" type="search" placeholder="Search by course, package or skill" autocomplete="off" />
+        </label>
+        <label>Price range
+          <select id="catalog-price">
+            <option value="all">Any price</option>
+            <option value="under-25000">Under ₦25,000</option>
+            <option value="25000-50000">₦25,000–₦50,000</option>
+            <option value="50000-100000">₦50,000–₦100,000</option>
+            <option value="over-100000">Over ₦100,000</option>
+          </select>
+        </label>
+      </div>
+      <aside class="catalog-payment-note">
+        <span aria-hidden="true">↗</span>
+        <p><strong>Want to split your payment?</strong> On course carts of ₦50,000 or more, pay 50% at checkout and the balance within 30 days. If an offer is approved, qualifying totals can use the same plan.</p>
+      </aside>
       <div class="tiles">{programmes.filter(p=>p.slug===d.slug).map(p=><ProgrammeCard programme={p} hidden={p.bundle}/>)}</div>
-      <p id="no-results" class="muted" role="status" hidden>No programmes in this age group. Try another group or view packages.</p>
+      <p id="no-results" class="muted" role="status" hidden>No programmes match these filters. Try a different search, price range, age group or format.</p>
       <Shop client:load page="division" />
     </>}
   </section>
@@ -36,13 +54,29 @@ const {division:d} = Astro.props;
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tab]'));
   const ages = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-age]'));
   let bundle = 'false', age = 'all';
+  const search = document.getElementById<HTMLInputElement>('catalog-search');
+  const price = document.getElementById<HTMLSelectElement>('catalog-price');
+  function inPriceRange(amount: number, range: string) {
+    if (range === 'under-25000') return amount < 25000;
+    if (range === '25000-50000') return amount >= 25000 && amount <= 50000;
+    if (range === '50000-100000') return amount > 50000 && amount <= 100000;
+    if (range === 'over-100000') return amount > 100000;
+    return true;
+  }
   function filter() {
     let shown = 0;
+    const query = search?.value.trim().toLocaleLowerCase('en-NG') || '';
+    const range = price?.value || 'all';
+    const [min,max] = age.split('-').map(Number);
     tabs.forEach(t=>t.setAttribute('aria-pressed', String(t.dataset.tab===bundle)));
     ages.forEach(t=>t.setAttribute('aria-pressed', String(t.dataset.age===age)));
-    const [min,max] = age.split('-').map(Number);
     document.querySelectorAll<HTMLElement>('[data-bundle]').forEach(card=>{
-      card.hidden=card.dataset.bundle!==bundle || (age!=='all' && (Number(card.dataset.min)>max || Number(card.dataset.max)<min));
+      const ageMatches = age==='all' || !(Number(card.dataset.min)>max || Number(card.dataset.max)<min);
+      const searchMatches = !query || (card.textContent || '').toLocaleLowerCase('en-NG').includes(query);
+      const basePrice = Number(card.querySelector<HTMLElement>('[data-price]')?.dataset.price || 0);
+      const learningMode = Number(card.querySelector<HTMLSelectElement>('[data-learning-mode]')?.value || 1);
+      const priceMatches = inPriceRange(Math.round(basePrice * learningMode), range);
+      card.hidden = card.dataset.bundle!==bundle || !ageMatches || !searchMatches || !priceMatches;
       if(!card.hidden) shown++;
     });
     const empty = document.getElementById('no-results');
@@ -50,4 +84,24 @@ const {division:d} = Astro.props;
   }
   tabs.forEach(t=>t.onclick=()=>{bundle=t.dataset.tab!;filter()});
   ages.forEach(t=>t.onclick=()=>{age=t.dataset.age!;filter()});
+  search?.addEventListener('input', filter);
+  price?.addEventListener('change', filter);
 </script>
+
+
+<style>
+  .catalog-controls{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(190px,.8fr);gap:12px;margin:16px 0 12px}
+  .catalog-controls>label{display:grid;gap:5px;color:var(--p);font-size:13px;font-weight:600}
+  .catalog-controls input,.catalog-controls select{min-height:44px;font-size:14px}
+  .catalog-payment-note{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center;margin:0 0 16px;padding:13px 15px;border:1px solid #d8c9f0;border-radius:13px;background:#f4efff;color:#514a63}
+  .catalog-payment-note>span{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:linear-gradient(45deg,#5929c6,#6d3cde);color:white;font-size:13px;font-weight:800}
+  .catalog-payment-note p{font-size:13px;line-height:1.45}
+  .catalog-payment-note strong{color:var(--p)}
+  @media(max-width:550px){
+    .catalog-controls{grid-template-columns:1fr;gap:9px;margin:13px 0 10px}
+    .catalog-controls>label{font-size:12px}
+    .catalog-payment-note{grid-template-columns:34px minmax(0,1fr);gap:9px;padding:11px 12px}
+    .catalog-payment-note>span{width:32px;height:32px;font-size:11px}
+    .catalog-payment-note p{font-size:12px}
+  }
+</style>
