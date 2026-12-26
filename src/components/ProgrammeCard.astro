@@ -1,26 +1,38 @@
 ---
-import { money, pricing, type Programme } from '../data/programmes';
+import { money, pricing, programmes, type Programme } from '../data/programmes';
 interface Props { programme: Programme; hidden?: boolean; showDivision?: boolean }
 const {programme:p, hidden = false, showDivision = false} = Astro.props;
 const compareAtPrice = 'compareAtPrice' in p ? Number(p.compareAtPrice) : 0;
-const peoplePhotos: Record<string,string> = {
-  finkids:'https://images.unsplash.com/photo-1599666505327-7758b44a9985?auto=format&fit=crop&w=900&q=82',
-  techkids:'https://images.unsplash.com/photo-1719159381981-1327b22aff9b?auto=format&fit=crop&w=900&q=82',
-  upskills:'https://images.unsplash.com/photo-1573164574472-797cdf4a583a?auto=format&fit=crop&w=900&q=82',
-  build:'https://images.unsplash.com/photo-1528901166007-3784c7dd3653?auto=format&fit=crop&w=900&q=82',
-  upgrade:'https://images.unsplash.com/photo-1758874385124-a56a148d7bcc?auto=format&fit=crop&w=900&q=82'
-};
-const peoplePhotoAlt: Record<string,string> = {
-  finkids:'Young learner practising on a tablet.',
-  techkids:'Students learning together in a computer lab.',
-  upskills:'Black woman working on a laptop in a technology role.',
-  build:'Lagos technology team collaborating around a laptop.',
-  upgrade:'African woman learning and working on a laptop.'
-};
+// Rotate through a wider set of real people and learning/collaboration photos so
+// adjacent course cards do not repeat the same image across a division.
+const programmePhotos: string[] = [
+  'photo-1599666505327-7758b44a9985',
+  'photo-1719159381981-1327b22aff9b',
+  'photo-1573164574472-797cdf4a583a',
+  'photo-1528901166007-3784c7dd3653',
+  'photo-1758874385124-a56a148d7bcc',
+  'photo-1522071820081-009f0129c71c',
+  'photo-1522202176988-66273c2fd55f',
+  'photo-1523240795612-9a054b0db644',
+  'photo-1516321318423-f06f85e504b3',
+  'photo-1521737711867-e3b97375f902',
+  'photo-1531482615713-2afd69097998',
+  'photo-1551836022-d5d88e9218df',
+  'photo-1552664730-d307ca884978',
+  'photo-1543269865-cbf427effbad',
+  'photo-1517245386807-bb43f82c33c4',
+  'photo-1434030216411-0b793f4b4173',
+  'photo-1524178232363-1fb2b075b655',
+  'photo-1509062522246-3755977927d7',
+  'photo-1584697964358-3e14ca57658b',
+  'photo-1516321497487-e288fb19713f'
+].map(id => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=82`);
+const programmeIndex = Math.max(0, programmes.findIndex(item => item.id === p.id));
+const programmePhoto = programmePhotos[programmeIndex % programmePhotos.length];
 const divisionNames: Record<string,string> = {finkids:'Finkids', techkids:'Tech Kids', upskills:'Upskills', build:'Build', upgrade:'Upgrade'};
 ---
 <article id={p.id} class:list={['course-card', {'package-card':p.bundle}]} hidden={hidden} data-bundle={String(p.bundle)} data-division={p.slug} data-min={p.min} data-max={p.max}>
-  <div class:list={['course-art', 'art-'+p.slug]}><img src={peoplePhotos[p.slug]} alt={peoplePhotoAlt[p.slug]} loading="lazy" decoding="async" /></div>
+  <div class:list={['course-art', 'art-'+p.slug]}><img src={programmePhoto} alt="People learning or collaborating." loading="lazy" decoding="async" /></div>
   <div class="course-heading">
     {showDivision && <a href={'/'+p.slug} class="course-division">{divisionNames[p.slug]}</a>}
     <h3>{p.title}</h3>
