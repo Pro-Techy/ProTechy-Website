@@ -34,7 +34,7 @@ const dateRange = (event: ProTechyEvent) => {
     </div>
     <p class="swipe-hint" aria-hidden="true">Swipe to explore events <span>→</span></p>
     <div class="event-actions"><a class="outline" href="mailto:protechyx@gmail.com?subject=ProTechy%20events">Ask about ProTechy events</a></div>
-    {upcoming.map((event) => <section class="event-registration" id={`register-${event.id}`} aria-labelledby={`register-title-${event.id}`}>
+    {upcoming.filter((event) => event.id !== "product-manager-intensive-2027").map((event) => <section class="event-registration" id={`register-${event.id}`} aria-labelledby={`register-title-${event.id}`}>
       <div><p class="eyebrow align-left">Save your place</p><h3 id={`register-title-${event.id}`}>Register for {event.title}</h3><p>Share your contact details and the ProTechy team will follow up with the class information.</p></div>
       <EventRegistration eventId={event.id} eventTitle={event.title} client:load />
     </section>)}

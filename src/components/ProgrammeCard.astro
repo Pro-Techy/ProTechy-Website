@@ -2,11 +2,25 @@
 import { money, pricing, type Programme } from '../data/programmes';
 interface Props { programme: Programme; hidden?: boolean; showDivision?: boolean }
 const {programme:p, hidden = false, showDivision = false} = Astro.props;
-const icons: Record<string, string> = {finkids:'💰', techkids:'💻', upskills:'📚', build:'🧰', upgrade:'⚡'};
+const compareAtPrice = 'compareAtPrice' in p ? Number(p.compareAtPrice) : 0;
+const peoplePhotos: Record<string,string> = {
+  finkids:'https://images.unsplash.com/photo-1599666505327-7758b44a9985?auto=format&fit=crop&w=900&q=82',
+  techkids:'https://images.unsplash.com/photo-1719159381981-1327b22aff9b?auto=format&fit=crop&w=900&q=82',
+  upskills:'https://images.unsplash.com/photo-1573164574472-797cdf4a583a?auto=format&fit=crop&w=900&q=82',
+  build:'https://images.unsplash.com/photo-1528901166007-3784c7dd3653?auto=format&fit=crop&w=900&q=82',
+  upgrade:'https://images.unsplash.com/photo-1758874385124-a56a148d7bcc?auto=format&fit=crop&w=900&q=82'
+};
+const peoplePhotoAlt: Record<string,string> = {
+  finkids:'Young learner practising on a tablet.',
+  techkids:'Students learning together in a computer lab.',
+  upskills:'Black woman working on a laptop in a technology role.',
+  build:'Lagos technology team collaborating around a laptop.',
+  upgrade:'African woman learning and working on a laptop.'
+};
 const divisionNames: Record<string,string> = {finkids:'Finkids', techkids:'Tech Kids', upskills:'Upskills', build:'Build', upgrade:'Upgrade'};
 ---
-<article class:list={['course-card', {'package-card':p.bundle}]} hidden={hidden} data-bundle={String(p.bundle)} data-division={p.slug} data-min={p.min} data-max={p.max}>
-  <div class:list={['course-art', 'art-'+p.slug]} aria-hidden="true"><span>{icons[p.slug]}</span></div>
+<article id={p.id} class:list={['course-card', {'package-card':p.bundle}]} hidden={hidden} data-bundle={String(p.bundle)} data-division={p.slug} data-min={p.min} data-max={p.max}>
+  <div class:list={['course-art', 'art-'+p.slug]}><img src={peoplePhotos[p.slug]} alt={peoplePhotoAlt[p.slug]} loading="lazy" decoding="async" /></div>
   <div class="course-heading">
     {showDivision && <a href={'/'+p.slug} class="course-division">{divisionNames[p.slug]}</a>}
     <h3>{p.title}</h3>
@@ -15,14 +29,14 @@ const divisionNames: Record<string,string> = {finkids:'Finkids', techkids:'Tech 
   </div>
   <div class="course-stats">
     <span>{p.bundle ? 'Billing' : 'Duration'}: {p.duration}</span>
-    <strong data-price={p.price}>{money(p.price)}</strong>
+    <div class="course-price-line"><strong data-price={p.price}>{money(p.price)}</strong>{compareAtPrice > p.price && <del aria-label={'Previous price '+money(compareAtPrice)}>{money(compareAtPrice)}</del>}{compareAtPrice > p.price && <span class="tag">Save {money(compareAtPrice-p.price)}</span>}</div>
   </div>
   {p.bundle && <div class="package-details"><h4>Package includes</h4><ul>{p.description.split(';').map(s => <li>{s.trim()}</li>)}</ul></div>}
-  <label class="learning-mode">Learning mode
+  {p.id !== 'upskills-product-management' && <label class="learning-mode">Learning mode
     <select aria-label={'Learning mode for '+p.title} data-learning-mode>
       <option value="1">Group class</option><option value={pricing.privateMultiplier}>One-on-one mentorship (+60%)</option>
     </select>
-  </label>
+  </label>}
   <div class="course-actions">
     <button class="pill" data-add={p.id}>Add to cart</button>
     <button class="outline" type="button" data-negotiate={p.id}>Negotiate price</button>
@@ -49,3 +63,8 @@ const divisionNames: Record<string,string> = {finkids:'Finkids', techkids:'Tech 
     window.location.assign('/checkout#offer-heading');
   }));
 </script>
+<style>
+  .course-art img{display:block;width:100%;height:150px;object-fit:cover;object-position:center 35%;border-radius:inherit}
+  .course-price-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .course-price-line del{font-size:.82em;color:var(--muted,#6b6472);font-weight:500}
+</style>

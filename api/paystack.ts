@@ -5,6 +5,8 @@ import {currentAccount,database,env,json} from "../server/career-account.ts";
 export const config={maxDuration:20};
 const secret=()=>process.env.PAYSTACK_SECRET_KEY||"";
 const table="course_orders",offerTable="course_price_offers",installmentTable="course_installments";
+const productManagerWhatsApp="https://chat.whatsapp.com/E4levX2Tzzk12LmYqzTGfz";
+const joinAfterPaidProductManager=(order:any)=>order?.payment_plan!=="installment"&&Array.isArray(order?.items)&&order.items.some((item:any)=>item?.id==="upskills-product-management")?productManagerWhatsApp:undefined;
 const commerceEnabled=()=>process.env.PROTECHY_COURSE_COMMERCE_ENABLED==="true";
 const referenceOk=(value:unknown):value is string=>typeof value==="string"&&/^pt_[a-f0-9]{32}$/.test(value);
 const uuidOk=(value:unknown):value is string=>typeof value==="string"&&/^[0-9a-f-]{36}$/i.test(value);
@@ -103,7 +105,7 @@ export async function GET(request:Request){
   const reference=new URL(request.url).searchParams.get("reference");if(!referenceOk(reference))return json({error:"Invalid payment reference."},400);
   let order:any;try{order=await readOrder(reference,user.id)}catch{return json({error:"Your order could not be checked."},502)}
   if(!order)return json({error:"Order not found for this account."},404);
-  if(order.status==="paid")return json({paid:true,order:{reference:order.reference,items:order.items,amount_kobo:order.amount_kobo,paid_at:order.paid_at}});
+  if(order.status==="paid")return json({paid:true,redirectUrl:joinAfterPaidProductManager(order),order:{reference:order.reference,items:order.items,amount_kobo:order.amount_kobo,paid_at:order.paid_at}});
   try{
     const response=await fetch("https://api.paystack.co/transaction/verify/"+encodeURIComponent(reference),{headers:{Authorization:"Bearer "+secret(),Accept:"application/json"},signal:AbortSignal.timeout(10000),cache:"no-store"});
     if(!response.ok)return json({error:"Paystack could not verify this payment yet."},502);
@@ -115,7 +117,7 @@ export async function GET(request:Request){
     const marked=await markPaid(reference,transaction.amount,transaction.currency,transaction.id);
     if(marked.kind==="deposit"&&marked.installment)return json({paid:false,depositPaid:true,orderReference:order.reference,balanceAmountKobo:marked.installment.balance_amount_kobo,balanceDueAt:marked.installment.balance_due_at,message:"Your 50% deposit is confirmed. Pay the remaining balance within 30 days to unlock your courses."});
     if(marked.kind!=="paid")return json({error:"The payment amount did not match this order."},409);
-    return json({paid:true,order:{reference:order.reference,items:order.items,amount_kobo:order.amount_kobo,paid_at:new Date().toISOString()}});
+    return json({paid:true,redirectUrl:joinAfterPaidProductManager(order),order:{reference:order.reference,items:order.items,amount_kobo:order.amount_kobo,paid_at:new Date().toISOString()}});
   }catch{return json({error:"Payment verification is temporarily unavailable. Check your account again shortly."},502)}
 }
 
