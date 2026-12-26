@@ -5,6 +5,7 @@ import '@fontsource/poppins';
 import '../styles/global.css';
 import { House, BookOpen, Compass, ShoppingCart, User } from '@lucide/astro';
 import { divisions } from '../data/programmes';
+import EnquiryAssistant from '../components/EnquiryAssistant.astro';
 const links = [['/','Home'],['/about','About'],['/programmes','Programmes'],['/find','Career DNA'],['/quest','Career Quest'],['/events','Events'],['/careers','Careers'],['/contact','Contact']];
 const dock = [['/','Home',House],['/programmes','Programmes',BookOpen],['/cart','Cart',ShoppingCart],['/find','Find',Compass],['/account','Me',User]] as const;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -74,10 +75,28 @@ const description = descriptions[path] || 'Explore practical technology educatio
       <div><h3>Support</h3><ul><li><a href="/contact">Contact ProTechy</a></li><li><a href="mailto:protechyx@gmail.com">Email support</a></li><li><a href="/consult">Partner With Us</a></li><li><a href="/careers">Careers and tutor applications</a></li><li><a href="/privacy">Privacy Policy</a></li></ul></div>
     </div>
   </footer>
+  <div class="site-feedback" data-site-feedback role="status" aria-live="polite" hidden></div>
   <nav class="dock" aria-label="Quick navigation">
     {dock.map(([href,label,Icon]) => <a class:list={[{'dock-cart': href === '/cart'}]} href={href} aria-current={active(href) ? 'page' : undefined}><Icon size={21} aria-hidden="true"/><span>{label}</span>{href === '/cart' && <span class="dock-count" data-dock-count hidden>0</span>}</a>)}
   </nav>
   <script>
+    const feedback=document.querySelector<HTMLElement>('[data-site-feedback]');
+    let feedbackTimer=0;
+    function showFeedback(message) {
+      if(!feedback||typeof message!=='string'||!message.trim())return;
+      feedback.textContent=message;
+      feedback.hidden=false;
+      window.clearTimeout(feedbackTimer);
+      feedbackTimer=window.setTimeout(()=>{feedback.hidden=true},4200);
+    }
+    window.addEventListener('protechy:feedback',event=>{
+      const message=event instanceof CustomEvent?event.detail?.message:'';
+      showFeedback(message);
+    });
+    try {
+      const queued=localStorage.getItem('protechy-next-feedback');
+      if(queued){localStorage.removeItem('protechy-next-feedback');window.setTimeout(()=>showFeedback(queued),350)}
+    } catch {}
     function refreshHeader() {
       let name = '', count = 0;
       try {
@@ -101,5 +120,11 @@ const description = descriptions[path] || 'Explore practical technology educatio
     window.addEventListener('storage', refreshHeader);
     window.addEventListener('protechy:cart', refreshHeader);
   </script>
+  {!['/admin', '/career-admin', '/event-admin', '/course-admin', '/hiring-admin'].includes(path) && <EnquiryAssistant />}
+  <style is:global>
+    .site-feedback{position:fixed;left:50%;bottom:20px;z-index:95;max-width:min(520px,calc(100vw - 32px));padding:12px 16px;border:1px solid #d9c8f4;border-radius:14px;background:#fff;color:#2b1a46;box-shadow:0 10px 34px #23123d30;font:600 14px/1.4 Inter,system-ui,sans-serif;transform:translateX(-50%)}
+    .site-feedback[hidden]{display:none}
+    @media(max-width:700px){.site-feedback{bottom:calc(76px + env(safe-area-inset-bottom));width:calc(100vw - 28px)}}
+  </style>
 </body>
 </html>
