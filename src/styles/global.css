@@ -859,3 +859,46 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
 }
+
+
+/* Saved light and dark themes, with a restrained violet glow in dark mode. */
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 12px;border:1px solid var(--ln);border-radius:999px;background:var(--surface,#fff);color:var(--ink);font:600 13px/1 var(--font-inter);white-space:nowrap;transition:border-color .2s,box-shadow .2s,transform .2s}
+.theme-toggle:hover{transform:translateY(-1px);border-color:#8d67e9;box-shadow:0 0 18px #8d67e944}
+.theme-toggle-icon{font-size:17px;line-height:1;color:var(--p)}
+@media(max-width:550px){.theme-toggle{min-height:34px;padding:6px 9px;font-size:12px}.theme-toggle-icon{font-size:15px}}
+html[data-theme="dark"]{
+  --p:#b69aff;--y:#f4c95d;--g:#b6b1c5;--bg:#12101a;--ink:#f5f2fb;--ln:#3a3349;--surface:#1d1928;
+  --grad:linear-gradient(120deg,#6942c2,#885eea);
+  color-scheme:dark;
+}
+html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
+html[data-theme="dark"] .site-header{background:#171421ee;backdrop-filter:blur(18px);box-shadow:0 1px 0 #ffffff12,0 10px 28px #0003}
+html[data-theme="dark"] .menu a,html[data-theme="dark"] .site-menu-toggle{background:#211c2d;border-color:#514366;color:#e3d9ff;box-shadow:0 2px 12px #0003}
+html[data-theme="dark"] .menu a:hover,html[data-theme="dark"] .site-menu-toggle:hover,html[data-theme="dark"] .site-menu[open]>.site-menu-toggle{background:#302544;box-shadow:0 0 22px #9a7bff36}
+html[data-theme="dark"] .menu a[aria-current]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 0 22px #9a7bff5c}
+html[data-theme="dark"] .theme-toggle{background:#211c2d;color:#f5f2fb;border-color:#514366}
+html[data-theme="dark"] .theme-toggle-icon{color:#f4c95d;text-shadow:0 0 12px #f4c95d99}
+html[data-theme="dark"] .outline,html[data-theme="dark"] .pill[aria-pressed="false"]{color:#d6c7ff;border-color:#8d70c7}
+html[data-theme="dark"] .outline:hover,html[data-theme="dark"] .pill[aria-pressed="false"]:hover{background:#2a223a}
+html[data-theme="dark"] :is(.panel,.division-card,.course-card,.steps li,.event-card,.dna-panel,.result-card,.dna-result-card,.quest-panel,.event-registration,.course-negotiation,.course-offer-admin,.offer-state,.payment-plan-picker,.admin-hub-card,.vacancy-card,.application-card,.vacancy-editor,.mentor-card){background:var(--surface);border-color:var(--ln);color:var(--ink);box-shadow:0 8px 28px #0003,0 0 0 1px #a98aff0a}
+html[data-theme="dark"] :is(.division-card,.course-card,.event-card,.panel,.admin-hub-card):hover{box-shadow:0 14px 34px #0005,0 0 24px #9169df2a}
+html[data-theme="dark"] :is(.panel h2,.panel h3,.division-card h3,.event-card h3,.course-heading h3,.course-negotiation h3,.course-offer-admin h3,.account-welcome h2,.catalog-title,.wrap h1,.dna-question,.result-score,.mentor-card,.admin-hub-card strong,.admin-hub-card b){color:#d9caff}
+html[data-theme="dark"] :is(.panel p,.division-card p,.division-card small,.event-card-copy>p,.event-meta,.course-heading p,.package-details ul,.muted,.footer-brand p,.footer-grid ul,.tutor-application>p:not(.eyebrow),.offer-form>label,.offer-review-controls>label){color:#c0bbcd}
+html[data-theme="dark"] :is(.section-sub,.swipe-hint,.testimonial small,.dna-reassurance,.dna-family-row span:last-child){color:#b6b1c5}
+html[data-theme="dark"] :is(input,select,textarea,.chat-log,.chat-log .chat-bubble,.safe,.offer-state,.payment-plan-picker,.event-admin-row){background:#171421;color:var(--ink);border-color:#48405a}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#aaa2b9}
+html[data-theme="dark"] .site-menu>.menu{background:#1c1826;border-color:#423951;box-shadow:0 18px 46px #0008,0 0 30px #8a60d72b}
+html[data-theme="dark"] .account-welcome{background:linear-gradient(120deg,#2a2140,#282318);border:1px solid #55466c}
+html[data-theme="dark"] .account-welcome>span{background:#342a48}
+html[data-theme="dark"] .dna-option,html[data-theme="dark"] .mentor-card,html[data-theme="dark"] .quest-option{background:#211c2d;color:var(--ink);border-color:#48405a}
+html[data-theme="dark"] .dna-option:not(:disabled):hover,html[data-theme="dark"] .dna-option[aria-pressed=true],html[data-theme="dark"] .mentor-card:hover{background:#302544;border-color:#9a7bff}
+html[data-theme="dark"] .dna-profile-pill,html[data-theme="dark"] .tag,html[data-theme="dark"] .dna-profile-summary span,html[data-theme="dark"] .dna-skill-list span,html[data-theme="dark"] .quest-feedback{background:#302544;color:#e0d3ff}
+html[data-theme="dark"] .event-status{background:#302544;color:#e0d3ff}
+html[data-theme="dark"] .dock{background:#1d1928ed;box-shadow:0 12px 40px #0008,0 0 24px #9366dc36,0 0 0 1px #ffffff1a}
+html[data-theme="dark"] .dock a{color:#d3ccdf}
+html[data-theme="dark"] .dock a[aria-current]{color:#fff}
+html[data-theme="dark"] .dock a.dock-cart{color:#24182e}
+html[data-theme="dark"] .success-text{color:#86e2a6!important}
+html[data-theme="dark"] .offer-approved,html[data-theme="dark"] .installment-confirmed,html[data-theme="dark"] .installment-account-card{background:#183223;border-color:#39764d;color:#c5f4d1}
+html[data-theme="dark"] :is(a,button,input,select,textarea):focus-visible{outline-color:#c2a8ff;box-shadow:0 0 0 5px #9b6cff38}
+@media(prefers-reduced-motion:reduce){.theme-toggle{transition:none}}

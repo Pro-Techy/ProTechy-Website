@@ -42,6 +42,17 @@ const description = descriptions[path] || 'Explore practical technology educatio
   <meta property="og:url" content={canonicalURL.href} />
   {(["/admin", "/career-admin", "/event-admin", "/course-admin", "/hiring-admin", "/account", "/cart", "/checkout"].includes(path)) && <meta name="robots" content="noindex,nofollow" />}
   <meta name="generator" content={Astro.generator} />
+  <script is:inline>
+    (() => {
+      try {
+        const saved = localStorage.getItem('protechy-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch { document.documentElement.dataset.theme = 'light'; }
+    })();
+  </script>
   <title>{path === '/' ? 'Learn Today. Build Tomorrow. | ProTechy' : title + ' | ProTechy'}</title>
 </head>
 <body>
@@ -51,6 +62,7 @@ const description = descriptions[path] || 'Explore practical technology educatio
       <div class="header-top">
         <a href="/" aria-label="ProTechy home"><img class="logo" src="/logo.avif" alt="ProTechy" width="104" /></a>
         <div class="header-actions">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span data-theme-label>Dark mode</span></button>
           <a class="outline small" href="/cart" data-cart-count>Cart (0)</a>
           <a class="pill small" href="/account" data-account-label>Sign in</a>
         </div>
@@ -97,6 +109,25 @@ const description = descriptions[path] || 'Explore practical technology educatio
       const queued=localStorage.getItem('protechy-next-feedback');
       if(queued){localStorage.removeItem('protechy-next-feedback');window.setTimeout(()=>showFeedback(queued),350)}
     } catch {}
+    function refreshThemeButton() {
+      const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const label = document.querySelector<HTMLElement>('[data-theme-label]');
+      const icon = document.querySelector<HTMLElement>('.theme-toggle-icon');
+      if (!button || !label || !icon) return;
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      label.textContent = isDark ? 'Light mode' : 'Dark mode';
+      icon.textContent = isDark ? '☀' : '☾';
+      button.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`);
+      button.setAttribute('aria-pressed', String(isDark));
+    }
+    document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('protechy-theme', next); } catch {}
+      refreshThemeButton();
+    });
+    refreshThemeButton();
+
     function refreshHeader() {
       let name = '', count = 0;
       try {
