@@ -977,3 +977,43 @@ html[data-theme="dark"] .explore-prompt-later{color:#cbbbe4}
 @media(prefers-reduced-motion:reduce){
   html[data-theme="dark"] .hero .pill{animation:none}
 }
+
+
+/* Site-wide interaction glow: visible feedback for pointer, keyboard, and touch. */
+html:not([data-theme="dark"]) :is(a:not(.skip-link),button,[role="button"],summary):hover{
+  filter:drop-shadow(0 0 9px #8152ce55);
+}
+html:not([data-theme="dark"]) :is(button,[role="button"],summary,input,select,textarea):focus-visible{
+  outline:3px solid #9b6be8;outline-offset:3px;box-shadow:0 0 0 5px #9865dd22,0 0 20px #8052ca33;
+}
+html:not([data-theme="dark"]) :is(button,[role="button"],summary):active{
+  transform:scale(.97);box-shadow:0 0 22px #8052ca66;
+}
+html[data-theme="dark"] :is(a:not(.skip-link),button,[role="button"],summary):hover{
+  filter:drop-shadow(0 0 10px #ba96ff9c);
+}
+html[data-theme="dark"] :is(button,[role="button"],summary,input,select,textarea):focus-visible{
+  outline:3px solid #d1b4ff;outline-offset:3px;box-shadow:0 0 0 5px #a77aff44,0 0 24px #b995ff88;
+}
+html[data-theme="dark"] :is(button,[role="button"],summary):active{
+  transform:scale(.97);box-shadow:0 0 28px #bd9affb0;
+}
+.ui-glow-pulse{animation:protechy-interaction-pulse .56s cubic-bezier(.2,.7,.2,1)}
+@keyframes protechy-interaction-pulse{
+  0%{filter:drop-shadow(0 0 0 transparent);box-shadow:0 0 0 transparent}
+  42%{filter:drop-shadow(0 0 13px #a47be8bd);box-shadow:0 0 26px #9b6be866}
+  100%{filter:drop-shadow(0 0 4px #a47be866);box-shadow:0 0 10px #9b6be833}
+}
+html[data-theme="dark"] .ui-glow-pulse{
+  animation-name:protechy-interaction-pulse-dark;
+}
+@keyframes protechy-interaction-pulse-dark{
+  0%{filter:drop-shadow(0 0 0 transparent);box-shadow:0 0 0 transparent}
+  42%{filter:drop-shadow(0 0 17px #c4a1ff);box-shadow:0 0 32px #a57bffb5}
+  100%{filter:drop-shadow(0 0 6px #c4a1ff88);box-shadow:0 0 14px #a57bff66}
+}
+@media(prefers-reduced-motion:reduce){
+  .ui-glow-pulse{animation:none!important}
+  html:not([data-theme="dark"]) :is(button,[role="button"],summary):active,
+  html[data-theme="dark"] :is(button,[role="button"],summary):active{transform:none}
+}
