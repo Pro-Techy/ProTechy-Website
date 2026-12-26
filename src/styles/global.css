@@ -514,16 +514,22 @@ progress::-moz-progress-bar{background:var(--y);border-radius:99px}
 .site-menu-toggle:hover,.site-menu[open]>.site-menu-toggle{background:#efeaff;box-shadow:0 5px 14px #6d3cde35}
 .site-menu-chevron{font-size:18px;line-height:1;transition:transform .18s ease}
 .site-menu[open]>.site-menu-toggle .site-menu-chevron{transform:rotate(180deg)}
-.site-menu>.menu{position:absolute;top:calc(100% - 7px);left:0;right:0;display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px;border:1px solid var(--ln);border-radius:16px;background:#fff;box-shadow:0 16px 40px #24104425}
+.site-menu>.menu{position:absolute;top:calc(100% - 4px);left:0;right:0;width:100%;display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0;padding:10px;overflow:visible;border:1px solid var(--ln);border-radius:16px;background:#fff;box-shadow:0 16px 40px #24104425}
 .site-menu[open]>.menu{display:grid}
-.site-menu>.menu>a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;text-align:center}
+.site-menu>.menu>a{display:flex;align-items:center;justify-content:center;min-height:40px;padding:7px 9px;text-align:center;line-height:1.25}
 .offer-price-stepper{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px;align-items:center}
 .offer-price-stepper input{width:100%;min-width:0;text-align:center;font-weight:700}
 .offer-step{display:grid;place-items:center;width:46px;height:46px;border:1px solid #cbbdf0;border-radius:12px;background:#fff;color:var(--p);font-size:27px;line-height:1;cursor:pointer}
 .offer-step:disabled{opacity:.42;cursor:not-allowed}
 .offer-form>label>small{color:var(--g);font-weight:400}
-@media(max-width:760px){.desktop-menu{display:none}.mobile-menu{display:block}.site-menu-toggle{margin:2px 0 10px}.site-menu>.menu{grid-template-columns:repeat(2,minmax(0,1fr));max-height:min(65vh,420px);overflow-y:auto}.site-menu>.menu>a{padding-inline:8px}}
-@media(max-width:380px){.site-menu>.menu{grid-template-columns:1fr}.site-menu-toggle{width:100%;justify-content:space-between}}
+@media(max-width:760px){.desktop-menu{display:none}.mobile-menu{display:block}.site-menu-toggle{margin:2px 0 8px}.site-menu>.menu{grid-template-columns:repeat(3,minmax(0,1fr));max-height:min(58vh,360px);overflow-y:auto}.site-menu>.menu>a{padding-inline:8px}}
+@media(max-width:400px){.site-menu>.menu{grid-template-columns:repeat(2,minmax(0,1fr));max-height:min(58vh,360px)}.site-menu-toggle{width:100%;justify-content:space-between}}
+.career-dna-section>.container>.section-pill-label,.audience-section>.container>.section-pill-label{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin:0 0 10px;padding:6px 12px;border:1px solid #d8c9f0;border-radius:999px;background:#efeaff;color:var(--p);font:600 13px/1.3 var(--font-inter);text-align:left}
+.career-dna-section>.container>.section-title,.career-dna-section>.container>.section-sub,.audience-section>.container>.section-title,.audience-section>.container>.section-sub{text-align:left;margin-left:0;margin-right:0}
+.career-dna-section>.container>.section-title{max-width:24ch}
+.career-dna-section>.container>.section-sub,.audience-section>.container>.section-sub{max-width:65ch}
+.career-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+@media(max-width:600px){.career-dna-section>.container>.section-title{max-width:19ch}.career-shortcuts{gap:7px}.career-shortcuts>a{min-height:40px;padding-inline:12px}}
 
 .offer-price-stepper small{grid-column:1/-1}
 .career-openings,.admin-hub,.hiring-admin{display:grid;gap:18px}
