@@ -11,6 +11,6 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()]
   },
-  site: 'https://protechy-seven.vercel.app/',
+  site: 'https://www.protechy.com.ng',
   integrations: [sitemap(), react()]
 });
