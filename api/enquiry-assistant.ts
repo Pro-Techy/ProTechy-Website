@@ -1,5 +1,5 @@
 import {divisions,programmes} from "../src/data/programmes.ts";
-import {past,upcoming} from "../src/data/events.ts";
+import {upcoming} from "../src/data/events.ts";
 
 export const config={maxDuration:20};
 const supportEmail="protechyx@gmail.com";
@@ -7,7 +7,7 @@ const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,
 function faqAnswer(question:string){
   const q=question.toLowerCase().replace(/[^a-z0-9₦]+/g," ").trim();
   const has=(...terms:string[])=>terms.some(term=>q.includes(term));
-  const money=has("price","cost","fee","fees","tuition","how much","pay");
+  const money=has("price","cost","fee","fees","tuition","how much");
   const course=programmes.find(p=>q.includes(p.title.toLowerCase())||q.includes(p.slug.toLowerCase()));
   const listPrograms=()=>{
     const items=programmes.map(p=>p.title+" — ₦"+p.price.toLocaleString("en-NG")).join("; ");
@@ -21,7 +21,7 @@ function faqAnswer(question:string){
   if(has("event","summit","webinar","workshop"))return upcoming.length?"Upcoming ProTechy events: "+upcoming.map(e=>e.title+" — "+e.summary+" ("+e.href+")").join("; ")+" See /events for event details.":"There are no upcoming events listed right now. Check /events or email "+supportEmail+".";
   if(has("tutor","teach","vacancy","vacancies","job opening","career opening","work with protechy"))return "You can view current opportunities or apply to teach through ProTechy Careers: /careers.";
   if(has("sign in","sign-in","login","log in","account","profile","my report","my purchase","my order"))return "Sign in with Google at /account to view your saved Career DNA reports and completed course purchases. I can’t access personal account details here.";
-  if(has("paystack","payment failed","payment issue","charged","transaction"))return "Course payments are completed through Paystack at checkout after signing in. Your account only shows a purchase after the payment is confirmed. For a payment-specific issue, email "+supportEmail+".";
+  if(has("paystack","payment","how do i pay","pay for","charged","transaction"))return "Course payments are completed through Paystack at checkout after signing in. Your account only shows a purchase after the payment is confirmed. For a payment-specific issue, email "+supportEmail+".";
   if(has("contact","support","email","speak to a person","human"))return "You can reach the ProTechy team at "+supportEmail+".";
   if(course){
     const division=divisions.find(d=>d.slug===course.slug)?.name||course.slug;
