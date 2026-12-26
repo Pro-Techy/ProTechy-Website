@@ -3,36 +3,49 @@ import { money, pricing, programmes, type Programme } from '../data/programmes';
 interface Props { programme: Programme; hidden?: boolean; showDivision?: boolean }
 const {programme:p, hidden = false, showDivision = false} = Astro.props;
 const compareAtPrice = 'compareAtPrice' in p ? Number(p.compareAtPrice) : 0;
-// Rotate through a wider set of real people and learning/collaboration photos so
-// adjacent course cards do not repeat the same image across a division.
-const programmePhotos: string[] = [
-  'photo-1599666505327-7758b44a9985',
-  'photo-1719159381981-1327b22aff9b',
-  'photo-1573164574472-797cdf4a583a',
-  'photo-1528901166007-3784c7dd3653',
-  'photo-1758874385124-a56a148d7bcc',
-  'photo-1522071820081-009f0129c71c',
-  'photo-1522202176988-66273c2fd55f',
-  'photo-1523240795612-9a054b0db644',
-  'photo-1516321318423-f06f85e504b3',
-  'photo-1521737711867-e3b97375f902',
-  'photo-1531482615713-2afd69097998',
-  'photo-1551836022-d5d88e9218df',
-  'photo-1552664730-d307ca884978',
-  'photo-1543269865-cbf427effbad',
-  'photo-1517245386807-bb43f82c33c4',
-  'photo-1434030216411-0b793f4b4173',
-  'photo-1524178232363-1fb2b075b655',
-  'photo-1509062522246-3755977927d7',
-  'photo-1584697964358-3e14ca57658b',
-  'photo-1516321497487-e288fb19713f'
-].map(id => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=82`);
-const programmeIndex = Math.max(0, programmes.findIndex(item => item.id === p.id));
-const programmePhoto = programmePhotos[programmeIndex % programmePhotos.length];
+type ProgrammePhoto={src:string;alt:string};
+const photo=(id:string,alt:string):ProgrammePhoto=>({src:`https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=82`,alt});
+const photosByCourse:Record<string,ProgrammePhoto>={};
+function assign(ids:string[],options:ProgrammePhoto[]){ids.forEach((id,index)=>{photosByCourse[id]=options[index%options.length]})}
+const kidsMoney=[
+  photo('photo-1599666505327-7758b44a9985','Young learner practising with a tablet.'),
+  photo('photo-1503676260728-1c00da094a0b','Children learning together in a classroom.'),
+  photo('photo-1523240795612-9a054b0db644','Students working together on a learning activity.')
+];
+const kidsTech=[
+  photo('photo-1719159381981-1327b22aff9b','Students learning with computers in a lab.'),
+  photo('photo-1516321318423-f06f85e504b3','Learner working at a computer.'),
+  photo('photo-1509062522246-3755977927d7','Teacher supporting learners in a classroom.')
+];
+const professionalTeam=[
+  photo('photo-1573164574472-797cdf4a583a','Woman working in a technology role.'),
+  photo('photo-1528901166007-3784c7dd3653','Colleagues collaborating around a laptop.'),
+  photo('photo-1522071820081-009f0129c71c','Team collaborating around a laptop.')
+];
+const planningTeam=[
+  photo('photo-1551836022-d5d88e9218df','Professionals discussing a project together.'),
+  photo('photo-1552664730-d307ca884978','Team planning work around a table.'),
+  photo('photo-1521737711867-e3b97375f902','Colleagues sharing ideas in a team meeting.')
+];
+const learningTeam=[
+  photo('photo-1522202176988-66273c2fd55f','Learners studying together around a laptop.'),
+  photo('photo-1531482615713-2afd69097998','Professionals collaborating in a workshop.'),
+  photo('photo-1543269865-cbf427effbad','People taking part in a group learning session.')
+];
+assign(['finkids-money-basics','finkids-saving-and-budgeting','finkids-financial-responsibility','finkids-digital-banking','finkids-investing-for-beginners','finkids-entrepreneurship-for-teens','finkids-little-savers','finkids-money-makers','finkids-teen-entrepreneurs'],kidsMoney);
+assign(['techkids-coding-with-scratch','techkids-web-basics-html-and-css','techkids-intro-to-ai-for-kids','techkids-app-design','techkids-digital-safety','techkids-young-coders','techkids-teen-tech-starter'],kidsTech);
+assign(['upskills-product-management','upskills-business-analysis','upskills-ai-for-professionals','upskills-analytical-skills','upskills-product-pro'],professionalTeam);
+assign(['upskills-project-management','upskills-leadership','upskills-manager-pack'],planningTeam);
+assign(['upskills-communication-skills','upskills-career-growth-masterclass','upskills-career-growth-bundle'],learningTeam);
+assign(['build-cv-optimisation','build-interview-preparation','build-industry-exposure','build-work-experience-project','build-internship-placement','build-career-launch','build-full-accelerator'],planningTeam);
+assign(['build-career-mentorship'],learningTeam);
+assign(['upgrade-ui-ux-design','upgrade-product-management','upgrade-data-analytics','upgrade-cybersecurity','upgrade-software-testing','upgrade-frontend-development','upgrade-backend-development','upgrade-ai-tools-and-automation'],professionalTeam);
+assign(['upgrade-campus-pathway','upgrade-graduate-switch','upgrade-nysc-fast-track'],learningTeam);
+const programmePhoto=photosByCourse[p.id]||professionalTeam[0];
 const divisionNames: Record<string,string> = {finkids:'Finkids', techkids:'Tech Kids', upskills:'Upskills', build:'Build', upgrade:'Upgrade'};
 ---
 <article id={p.id} class:list={['course-card', {'package-card':p.bundle}]} hidden={hidden} data-bundle={String(p.bundle)} data-division={p.slug} data-min={p.min} data-max={p.max}>
-  <div class:list={['course-art', 'art-'+p.slug]}><img src={programmePhoto} alt="People learning or collaborating." loading="lazy" decoding="async" /></div>
+  <div class:list={['course-art', 'art-'+p.slug]}><img src={programmePhoto.src} alt={programmePhoto.alt} loading="lazy" decoding="async" /></div>
   <div class="course-heading">
     {showDivision && <a href={'/'+p.slug} class="course-division">{divisionNames[p.slug]}</a>}
     <h3>{p.title}</h3>
