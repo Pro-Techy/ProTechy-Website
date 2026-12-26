@@ -1,7 +1,7 @@
 import {createHash} from "node:crypto";
 import {analyse,validateAnswers} from "../src/data/careers.ts";
 import {POST as generateAI} from "./career-dna.ts";
-import {json,configured,emailEnabled,startAuth,callback,currentAccount,logout,requestJson,database,env,googleClientId,googleNonce,googleIdTokenSignIn} from "../server/career-account.ts";
+import {json,configured,emailEnabled,startAuth,callback,currentAccount,logout,requestJson,database,env,googleClientId,googleNonce,googleIdTokenSignIn,adminPasswordSignIn} from "../server/career-account.ts";
 import {buildReport,sendReport,type AiReport} from "../server/career-report.ts";
 export const config={maxDuration:60};
 const table="career_dna_responses";
@@ -57,6 +57,7 @@ export async function POST(request:Request){
   if(request.headers.get("origin")!==env().origin)return json({error:"Origin is not permitted."},403);
   const action=new URL(request.url).searchParams.get("action");
   if(action==="logout")return logout(request);
+  if(action==="admin-login")return adminPasswordSignIn(request);
   if(action==="google")return googleClientId()?googleIdTokenSignIn(request):json({error:"Google sign-in button is not configured."},503);
   const user=await currentAccount(request);
   if(!user)return json({error:"Sign in with Google to continue."},401);

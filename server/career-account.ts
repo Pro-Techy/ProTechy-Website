@@ -28,22 +28,44 @@ export function startAuth(request:Request){
   return redirect(url.toString(),[setCookie(verifierCookie,verifier,600),setCookie(returnCookie,encodeURIComponent(returnTo),600)]);
 }
 export type Account={id:string;email:string;name:string;admin:boolean};
-function identity(user:any):Account|null {
+function identity(user:any,allowEmailAdmin=false):Account|null {
   if(typeof user?.id!=="string"||!/^[0-9a-f-]{36}$/i.test(user.id)||typeof user.email!=="string"||!user.email_confirmed_at)return null;
   const email=user.email.trim().toLowerCase();
   if(email.length>254||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email))return null;
   // Trust the provider identity checked by the auth server, not a client-submitted address.
   const google=user.identities?.find((i:any)=>i.provider==="google"&&i.identity_data?.email_verified===true&&String(i.identity_data?.email).toLowerCase()===email);
-  if(!google)return null;
-  const name=typeof google.identity_data.full_name==="string"?google.identity_data.full_name.slice(0,120):typeof google.identity_data.name==="string"?google.identity_data.name.slice(0,120):"";
-  return {id:user.id,email,name,admin:adminEmails().has(email)};
+  const admin=adminEmails().has(email);
+  if(!google&&!(allowEmailAdmin&&admin))return null;
+  const data=google?.identity_data||{};
+  const name=typeof data.full_name==="string"?data.full_name.slice(0,120):typeof data.name==="string"?data.name.slice(0,120):"";
+  return {id:user.id,email,name,admin};
 }
-export async function authenticate(token:string):Promise<Account|null>{
+export async function authenticate(token:string,allowEmailAdmin=false):Promise<Account|null>{
   if(!token||token.length>3800)return null;
   const e=env();
-  try{const r=await fetch(e.base+"/auth/v1/user",{headers:{apikey:e.anon,Authorization:"Bearer "+token},signal:AbortSignal.timeout(8000),cache:"no-store"});return r.ok?identity(await r.json()):null}catch{return null}
+  try{const r=await fetch(e.base+"/auth/v1/user",{headers:{apikey:e.anon,Authorization:"Bearer "+token},signal:AbortSignal.timeout(8000),cache:"no-store"});return r.ok?identity(await r.json(),allowEmailAdmin):null}catch{return null}
 }
-export function currentAccount(request:Request){return authenticate(cookie(request,sessionCookie))}
+export function currentAccount(request:Request){return authenticate(cookie(request,sessionCookie),true)}
+export async function adminPasswordSignIn(request:Request){
+  let input:any;try{input=await requestJson(request)}catch{return json({error:"Enter your admin email and password."},400)}
+  const email=typeof input?.email==="string"?input.email.trim().toLowerCase():"";
+  const password=typeof input?.password==="string"?input.password:"";
+  const fail=(status=401)=>{const headers=new Headers();headers.append("Set-Cookie",setCookie(sessionCookie,"",0));return json({error:"We could not sign in with those admin details. Check your email and password."},status,headers)};
+  if(email.length>254||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)||password.length<1||password.length>512)return fail();
+  if(!adminEmails().has(email))return fail();
+  try{
+    const e=env();
+    const response=await fetch(e.base+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:e.anon,"Content-Type":"application/json"},body:JSON.stringify({email,password}),signal:AbortSignal.timeout(12000),cache:"no-store"});
+    if(!response.ok)return fail();
+    const tokens=await response.json(),token=tokens.access_token;
+    if(typeof token!=="string"||!/^[A-Za-z0-9._-]+$/.test(token)||token.length>3800)return fail();
+    const account=await authenticate(token,true);
+    if(!account?.admin)return fail();
+    const expiry=Math.min(3600,Number(tokens.expires_in)||3600),headers=new Headers();
+    headers.append("Set-Cookie",setCookie(sessionCookie,token,Math.max(0,expiry)));
+    return json({account},200,headers);
+  }catch{return fail(502)}
+}
 export async function callback(request:Request){
   let target="/account";try{target=destination(decodeURIComponent(cookie(request,returnCookie)))}catch{}
   const clear=[setCookie(verifierCookie,"",0),setCookie(returnCookie,"",0)];
