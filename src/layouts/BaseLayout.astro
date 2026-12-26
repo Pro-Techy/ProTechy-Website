@@ -39,7 +39,7 @@ const description = descriptions[path] || 'Explore practical technology educatio
   <meta property="og:title" content={path === '/' ? 'Learn Today. Build Tomorrow. | ProTechy' : title + ' | ProTechy'} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonicalURL.href} />
-  {(path === "/admin" || path === "/career-admin" || path === "/event-admin" || path === "/course-admin" || path === "/hiring-admin") && <meta name="robots" content="noindex,nofollow" />}
+  {(["/admin", "/career-admin", "/event-admin", "/course-admin", "/hiring-admin", "/account", "/cart", "/checkout"].includes(path)) && <meta name="robots" content="noindex,nofollow" />}
   <meta name="generator" content={Astro.generator} />
   <title>{path === '/' ? 'Learn Today. Build Tomorrow. | ProTechy' : title + ' | ProTechy'}</title>
 </head>
