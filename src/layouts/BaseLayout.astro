@@ -5,6 +5,7 @@ import '@fontsource/poppins';
 import '../styles/global.css';
 import { House, BookOpen, Compass, ShoppingCart, User } from '@lucide/astro';
 import { divisions } from '../data/programmes';
+import EnquiryAssistant from '../components/EnquiryAssistant.astro';
 const links = [['/','Home'],['/about','About'],['/programmes','Programmes'],['/find','Career DNA'],['/quest','Career Quest'],['/events','Events'],['/careers','Careers'],['/contact','Contact']];
 const dock = [['/','Home',House],['/programmes','Programmes',BookOpen],['/cart','Cart',ShoppingCart],['/find','Find',Compass],['/account','Me',User]] as const;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -101,5 +102,6 @@ const description = descriptions[path] || 'Explore practical technology educatio
     window.addEventListener('storage', refreshHeader);
     window.addEventListener('protechy:cart', refreshHeader);
   </script>
+  {!['/admin', '/career-admin', '/event-admin', '/course-admin', '/hiring-admin'].includes(path) && <EnquiryAssistant />}
 </body>
 </html>
