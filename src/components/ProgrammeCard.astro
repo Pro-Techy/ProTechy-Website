@@ -63,13 +63,18 @@ const divisionNames: Record<string,string> = {finkids:'Finkids', techkids:'Tech 
     </select>
   </label>}
   <div class="course-actions">
-    <button class="pill" data-add={p.id}>Add to cart</button>
+    <button class="pill" data-add={p.id} data-course-title={p.title}>Add to cart</button>
     <button class="outline" type="button" data-negotiate={p.id}>Negotiate price</button>
   </div>
 </article>
 <script>
   import {money} from '../data/programmes';
   const cartKey='protechy-course-cart';
+  const notify=(message:string)=>window.dispatchEvent(new CustomEvent('protechy:feedback',{detail:{message}}));
+  document.querySelectorAll<HTMLButtonElement>('[data-add]').forEach(button=>button.addEventListener('click',()=>{
+    let count=0;try{const saved=JSON.parse(localStorage.getItem(cartKey)||'[]');count=Array.isArray(saved)?saved.length:0}catch{}
+    notify(count>=20?'Your cart can hold up to 20 courses.':(button.dataset.courseTitle||'Course')+' added to your cart.');
+  }));
   document.querySelectorAll<HTMLSelectElement>('[data-learning-mode]').forEach(select => {
     select.addEventListener('change', () => {
       const price = select.closest('article')?.querySelector<HTMLElement>('[data-price]');
@@ -81,10 +86,11 @@ const divisionNames: Record<string,string> = {finkids:'Finkids', techkids:'Tech 
     const individual=card.querySelector<HTMLSelectElement>('[data-learning-mode]')?.selectedIndex===1;
     let cart:Array<{id:string;individual:boolean}>=[];
     try{const saved=JSON.parse(localStorage.getItem(cartKey)||'[]');if(Array.isArray(saved))cart=saved.filter(item=>item&&typeof item.id==='string').slice(0,20)}catch{}
-    if(cart.length>=20){window.location.assign('/cart');return}
+    if(cart.length>=20){try{localStorage.setItem('protechy-next-feedback','Your cart can hold up to 20 courses.')}catch{}window.location.assign('/cart');return}
     cart.push({id:button.dataset.negotiate||'',individual});
     localStorage.setItem(cartKey,JSON.stringify(cart));
     window.dispatchEvent(new Event('protechy:cart'));
+    try{localStorage.setItem('protechy-next-feedback','Your offer controls are ready. Adjust the amount, send your offer and wait for ProTechy approval before checkout.')}catch{}
     window.location.assign('/checkout#offer-heading');
   }));
 </script>
