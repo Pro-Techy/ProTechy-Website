@@ -11,17 +11,22 @@ import CareerDNA from '../components/CareerDNA.astro';
 ---
 <BaseLayout>
   <Hero />
-  <section class="section" id="career-dna">
+  <section class="section career-dna-section" id="career-dna">
     <div class="container">
-      <p class="eyebrow">ProTechy Career DNA</p>
-      <h2 class="section-title">Discover the career <span class="purple">that fits you</span></h2>
-      <p class="section-sub">Get adaptive questions based on your experience, explore 59 tech careers and discover a learning path that fits your goals. Free, no sign-up.</p>
+      <p class="eyebrow section-pill-label">Where you are</p>
+      <h2 class="section-title">ProTechy Career DNA: <span class="purple">find your tech direction</span></h2>
+      <p class="section-sub">Start from your current experience, explore 59 tech careers and find a learning path that fits your goals. Free, no sign-up.</p>
+      <nav class="career-shortcuts" aria-label="Career exploration shortcuts">
+        <a class="pill small" href="#assessment">Take Career DNA</a>
+        <a class="outline small" href="/find#assessment">Browse 59 roles</a>
+        <a class="outline small" href="/quest">Try Career Quest</a>
+      </nav>
       <CareerDNA />
     </div>
   </section>
   <section class="section audience-section" aria-labelledby="audience-title">
     <div class="container">
-      <p class="eyebrow">Start where you are</p>
+      <p class="eyebrow section-pill-label">Choose your route</p>
       <h2 class="section-title" id="audience-title">Find your ProTechy path</h2>
       <p class="section-sub">Choose the route that best fits you. You can explore another division whenever you’re ready.</p>
       <div class="audience-grid">
