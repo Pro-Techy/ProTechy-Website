@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageBand from '../components/PageBand.astro';
 import ProgrammeCard from '../components/ProgrammeCard.astro';
+import ProductManagerRegistration from '../components/ProductManagerRegistration.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import { divisions, programmes, services } from '../data/programmes';
 import Shop from '../components/Shop';
@@ -44,6 +45,7 @@ const {division:d} = Astro.props;
         <span aria-hidden="true">↗</span>
         <p><strong>Want to split your payment?</strong> On course carts of ₦50,000 or more, pay 50% at checkout and the balance within 30 days. If an offer is approved, qualifying totals can use the same plan.</p>
       </aside>
+      {d.slug === 'upskills' && <ProductManagerRegistration />}
       <div class="tiles">{programmes.filter(p=>p.slug===d.slug).map(p=><ProgrammeCard programme={p} hidden={p.bundle}/>)}</div>
       <p id="no-results" class="muted" role="status" hidden>No programmes match these filters. Try a different search, price range, age group or format.</p>
       <Shop client:load page="division" />
