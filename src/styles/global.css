@@ -4,16 +4,16 @@
   --font-inter: "Inter Variable", sans-serif;
   --font-poppins: "Poppins", sans-serif;
   --font-bricolage: "Bricolage Grotesque Variable", sans-serif;
-  --color-primary: #421f93;
+  --color-primary: #5b18d9;
   --color-yellow-text: #fac23a;
   --color-header-text: #646669;
   --color-footer-circle: #e26578;
 }
 :root {
-  --p:#421f93; --y:#fac23a; --g:#646669; --bg:#f3f3f3; --ink:#1c1c1e; --ln:#d8d4df;
-  --grad:linear-gradient(45deg,#5929c6,#6d3cde);
+  --p:#5b18d9; --y:#f8c541; --g:#625c6d; --bg:#faf9ff; --ink:#1a1527; --ln:#e5def2; --surface:#fff;
+  --grad:linear-gradient(125deg,#4b0fc6 0%,#6720dd 54%,#9132ee 100%);
   color-scheme:light; font-family:var(--font-inter); color:var(--ink);
-  scroll-padding-top:128px;
+  scroll-padding-top:128px; text-rendering:optimizeLegibility; font-synthesis:none;
 }
 * {box-sizing:border-box}
 body{margin:0;background:var(--bg);font:400 16px/1.55 var(--font-inter)}
@@ -867,8 +867,8 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{
 .theme-toggle-icon{font-size:17px;line-height:1;color:var(--p)}
 @media(max-width:550px){.theme-toggle{min-height:34px;padding:6px 9px;font-size:12px}.theme-toggle-icon{font-size:15px}}
 html[data-theme="dark"]{
-  --p:#b69aff;--y:#f4c95d;--g:#b6b1c5;--bg:#12101a;--ink:#f5f2fb;--ln:#3a3349;--surface:#1d1928;
-  --grad:linear-gradient(120deg,#6942c2,#885eea);
+  --p:#c7a5ff;--y:#ffd166;--g:#beb8cf;--bg:#0f0b19;--ink:#f7f2ff;--ln:#3c2d56;--surface:#1b1528;
+  --grad:linear-gradient(125deg,#5411ce 0%,#7622e7 56%,#9a35f0 100%);
   color-scheme:dark;
 }
 html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
@@ -1025,4 +1025,61 @@ html[data-theme="dark"] .ui-glow-pulse{
   .ui-glow-pulse{animation:none!important}
   html:not([data-theme="dark"]) :is(button,[role="button"],summary):active,
   html[data-theme="dark"] :is(button,[role="button"],summary):active{transform:none}
+}
+
+
+/* Purple-forward visual polish: sharper surfaces, richer accents, and restrained motion. */
+.menu a{border-color:#d2c1f4;background:#fff;color:#5114c9;box-shadow:0 3px 12px #5616ca15}
+.menu a:hover{background:#f2ebff;border-color:#bba2eb;box-shadow:0 7px 20px #5b18d928}
+.menu a[aria-current]{background:var(--grad);box-shadow:0 7px 22px #621bd34d}
+.outline,.pill[aria-pressed="false"]{border-color:#6b2bda;color:#5b18d9}
+.outline:hover,.pill[aria-pressed="false"]:hover{background:#f1eaff;border-color:#8b50eb}
+.site-header{background:var(--bg);backdrop-filter:blur(18px);box-shadow:0 1px 0 var(--ln),0 9px 28px #31105f0e}
+.hero,.page-band,.final-cta{background:linear-gradient(118deg,#350876 0%,#4b0fc6 46%,#711be0 100%)}
+.hero:before,.page-band:before{background:#d99cff;opacity:.25}
+.hero:after,.page-band:after{background:#a34dff;opacity:.5}
+.hero h1{letter-spacing:-.045em}
+.hero-copy p{color:#f7f1ff}
+.section-title{letter-spacing:-.04em}
+.eyebrow,.purple,.panel h2,.panel h3,.division-card h3,.text-link{color:var(--p)}
+.panel,.division-card,.course-card,.steps li,.event-card,.dna-panel,.result-card,.dna-result-card,.quest-panel,.event-registration,.course-negotiation,.course-offer-admin,.offer-state,.payment-plan-picker,.admin-hub-card,.vacancy-card,.application-card,.vacancy-editor,.mentor-card{
+  border-color:#e5dcf2;
+  box-shadow:0 8px 24px #35115d0b,0 1px 2px #35115d0a;
+}
+.division-card,.course-card,.event-card{transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
+.division-card:hover,.course-card:hover,.event-card:hover{
+  border-color:#c9b3ed;
+  box-shadow:0 16px 34px #5c22d524,0 0 0 1px #8546df12;
+}
+.course-card .course-heading h3,.event-card h3{letter-spacing:-.018em}
+.hero-float-card{border-color:#ffffff7a;box-shadow:0 12px 36px #21084b44,0 0 22px #a65cff26}
+:is(.pill,.outline,.gold,.glass){transition:transform .22s ease,box-shadow .22s ease,background .22s ease,border-color .22s ease}
+.pill{box-shadow:0 7px 20px #5611d347}
+.pill:hover:not(:disabled){box-shadow:0 10px 28px #6519df66,0 0 20px #8e4bea38}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:#8b48ed;box-shadow:0 0 0 5px #8b48ed25,0 0 22px #8b48ed30}
+.text-link:hover{text-decoration-thickness:2px;text-underline-offset:3px}
+html[data-theme="dark"] .menu a{border-color:#4a3769;color:#e6d9ff;background:#21182f}
+html[data-theme="dark"] .menu a:hover{background:#302044;border-color:#7b55af}
+html[data-theme="dark"] .menu a[aria-current]{background:var(--grad);border-color:transparent;box-shadow:0 0 24px #a56aff63}
+html[data-theme="dark"] .outline,html[data-theme="dark"] .pill[aria-pressed="false"]{color:#dfd0ff;border-color:#9c76d6}
+html[data-theme="dark"] .outline:hover,html[data-theme="dark"] .pill[aria-pressed="false"]:hover{background:#30213f}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .division-card,html[data-theme="dark"] .course-card,html[data-theme="dark"] .steps li,html[data-theme="dark"] .event-card,html[data-theme="dark"] .dna-panel,html[data-theme="dark"] .result-card,html[data-theme="dark"] .dna-result-card,html[data-theme="dark"] .quest-panel,html[data-theme="dark"] .event-registration,html[data-theme="dark"] .course-negotiation,html[data-theme="dark"] .course-offer-admin,html[data-theme="dark"] .offer-state,html[data-theme="dark"] .payment-plan-picker,html[data-theme="dark"] .admin-hub-card,html[data-theme="dark"] .vacancy-card,html[data-theme="dark"] .application-card,html[data-theme="dark"] .vacancy-editor,html[data-theme="dark"] .mentor-card{
+  border-color:var(--ln);box-shadow:0 10px 32px #0003,0 0 0 1px #a477ea0b;
+}
+@media(prefers-reduced-motion:no-preference){
+  .hero:before{animation:protechy-violet-breathe 9s ease-in-out infinite alternate}
+  .hero:after{animation:protechy-violet-breathe 12s ease-in-out infinite alternate-reverse}
+}
+@keyframes protechy-violet-breathe{
+  from{transform:translate3d(-12px,5px,0) scale(.94);opacity:.34}
+  to{transform:translate3d(18px,-12px,0) scale(1.08);opacity:.58}
+}
+@media(max-width:760px){
+  .container{padding-inline:16px}
+  .hero-grid{padding-top:26px}
+  .hero h1{letter-spacing:-.035em}
+  .panel,.division-card,.course-card,.steps li{border-radius:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .division-card,.course-card,.event-card,:is(.pill,.outline,.gold,.glass){transition:none}
 }
