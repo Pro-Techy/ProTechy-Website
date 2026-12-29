@@ -1,12 +1,19 @@
 import {createHmac,randomUUID,timingSafeEqual} from "node:crypto";
 import {programmes,divisions,pricing} from "../src/data/programmes.ts";
 import {currentAccount,database,env,json} from "../server/career-account.ts";
+import {sendProductManagerInvite as sendProductManagerEmail} from "../server/product-manager-email.ts";
 
 export const config={maxDuration:20};
 const secret=()=>process.env.PAYSTACK_SECRET_KEY||"";
 const table="course_orders",offerTable="course_price_offers",installmentTable="course_installments";
 const productManagerWhatsApp="https://chat.whatsapp.com/E4levX2Tzzk12LmYqzTGfz";
-const joinAfterPaidProductManager=(order:any)=>order?.payment_plan!=="installment"&&Array.isArray(order?.items)&&order.items.some((item:any)=>item?.id==="upskills-product-management")?productManagerWhatsApp:undefined;
+const isProductManagerOrder=(order:any)=>Array.isArray(order?.items)&&order.items.some((item:any)=>item?.id==="upskills-product-management");
+const joinAfterPaidProductManager=(order:any)=>order?.payment_plan!=="installment"&&isProductManagerOrder(order)?productManagerWhatsApp:undefined;
+async function emailProductManagerOrder(order:any){
+  if(!isProductManagerOrder(order)||order?.status!=="paid"||typeof order?.reference!=="string"||typeof order?.email!=="string")return;
+  try{await sendProductManagerEmail(order.reference,order.email)}
+  catch(error){console.error("[paystack] Product Manager confirmation email failed",error)}
+}
 const commerceEnabled=()=>process.env.PROTECHY_COURSE_COMMERCE_ENABLED==="true";
 const referenceOk=(value:unknown):value is string=>typeof value==="string"&&/^pt_[a-f0-9]{32}$/.test(value);
 const uuidOk=(value:unknown):value is string=>typeof value==="string"&&/^[0-9a-f-]{36}$/i.test(value);
@@ -105,7 +112,7 @@ export async function GET(request:Request){
   const reference=new URL(request.url).searchParams.get("reference");if(!referenceOk(reference))return json({error:"Invalid payment reference."},400);
   let order:any;try{order=await readOrder(reference,user.id)}catch{return json({error:"Your order could not be checked."},502)}
   if(!order)return json({error:"Order not found for this account."},404);
-  if(order.status==="paid")return json({paid:true,redirectUrl:joinAfterPaidProductManager(order),order:{reference:order.reference,items:order.items,amount_kobo:order.amount_kobo,paid_at:order.paid_at}});
+  if(order.status==="paid"){await emailProductManagerOrder(order);return json({paid:true,redirectUrl:joinAfterPaidProductManager(order),order:{reference:order.reference,items:order.items,amount_kobo:order.amount_kobo,paid_at:order.paid_at}})}
   try{
     const response=await fetch("https://api.paystack.co/transaction/verify/"+encodeURIComponent(reference),{headers:{Authorization:"Bearer "+secret(),Accept:"application/json"},signal:AbortSignal.timeout(10000),cache:"no-store"});
     if(!response.ok)return json({error:"Paystack could not verify this payment yet."},502);
@@ -117,6 +124,7 @@ export async function GET(request:Request){
     const marked=await markPaid(reference,transaction.amount,transaction.currency,transaction.id);
     if(marked.kind==="deposit"&&marked.installment)return json({paid:false,depositPaid:true,orderReference:order.reference,balanceAmountKobo:marked.installment.balance_amount_kobo,balanceDueAt:marked.installment.balance_due_at,message:"Your 50% deposit is confirmed. Pay the remaining balance within 30 days to unlock your courses."});
     if(marked.kind!=="paid")return json({error:"The payment amount did not match this order."},409);
+    await emailProductManagerOrder(marked.order);
     return json({paid:true,redirectUrl:joinAfterPaidProductManager(order),order:{reference:order.reference,items:order.items,amount_kobo:order.amount_kobo,paid_at:new Date().toISOString()}});
   }catch{return json({error:"Payment verification is temporarily unavailable. Check your account again shortly."},502)}
 }
@@ -128,7 +136,7 @@ export async function POST(request:Request){
     if(!verifyWebhook(raw,request))return json({error:"Invalid Paystack signature."},401);
     let event:any;try{event=JSON.parse(raw.toString("utf8"))}catch{return json({error:"Invalid JSON."},400)}
     if(event?.event==="charge.success"){
-      const d=event.data;if(referenceOk(d?.reference)&&Number.isSafeInteger(d?.amount)&&typeof d?.currency==="string"&&Number.isSafeInteger(d?.id))try{await markPaid(d.reference,d.amount,d.currency,d.id)}catch{return json({error:"Payment event could not be saved."},503)}
+      const d=event.data;if(referenceOk(d?.reference)&&Number.isSafeInteger(d?.amount)&&typeof d?.currency==="string"&&Number.isSafeInteger(d?.id))try{const marked=await markPaid(d.reference,d.amount,d.currency,d.id);if(marked.kind==="paid")await emailProductManagerOrder(marked.order)}catch{return json({error:"Payment event could not be saved."},503)}
     }
     return json({received:true});
   }
@@ -150,6 +158,14 @@ export async function POST(request:Request){
   }
   if(action!=="initialize")return json({error:"Unknown payment action."},404);
   const items=canonicalItems(input?.items);if(!items)return json({error:"Choose between 1 and 20 courses."},400);
+  if(items.some(item=>item.id==="upskills-product-management")){
+    const e=env();
+    if(!e.resend||!e.from)return json({error:"Product Manager email confirmation is not configured yet. Please contact ProTechy before paying."},503);
+    try{
+      const rows=await database("event_registrations?"+new URLSearchParams({select:"id",event_id:"eq.product-manager-intensive-2027",email:"eq."+user.email,limit:"1"}));
+      if(!Array.isArray(rows)||!rows.length)return json({error:"Please complete the Product Manager registration form using the same email as your Google sign-in before checkout."},409);
+    }catch{return json({error:"Your Product Manager registration could not be checked. Please try again."},503)}
+  }
   const listAmount=items.reduce((sum,item)=>sum+item.price,0)*100;
   if(!Number.isSafeInteger(listAmount)||listAmount<100)return json({error:"The order amount is invalid."},400);
   let totalAmount=listAmount,offerId:string|null=null;
