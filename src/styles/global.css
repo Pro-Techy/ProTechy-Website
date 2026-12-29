@@ -960,18 +960,27 @@ html[data-theme="dark"] :is(.pill,.gold,.hero .pill):hover{box-shadow:0 0 32px #
 .explore-prompt-kicker{margin:4px 46px 8px 0;color:#6b43b0;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .explore-prompt h2{max-width:14ch;color:#421f93;font-size:clamp(30px,7vw,40px);line-height:1.04}
 .explore-prompt-copy{margin-top:12px;color:#514a63;font-size:15px;line-height:1.6}
-.explore-prompt-actions{display:grid;gap:10px;margin-top:20px}
+.explore-prompt-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.explore-prompt-option{padding:12px;border:1px solid #e5dcf1;border-radius:14px;background:#faf8ff}
+.explore-prompt-option h3{margin:0 0 5px;color:#542c9b;font-size:15px}
+.explore-prompt-option p{margin:0;color:#514a63;font-size:12px;line-height:1.5}
+.explore-prompt-actions{display:grid;gap:10px;margin-top:16px}
 .explore-prompt-actions>*{width:100%}
 .explore-prompt-later{display:block;margin:12px auto 0;padding:8px 12px;border:0;background:transparent;color:#625b70;font:600 13px var(--font-inter)}
 .explore-prompt-close:hover,.explore-prompt-later:hover{color:#6d3cde}
 html[data-theme="dark"] .explore-prompt{background:#211b2d;border-color:#705d93;color:#f5f2fb;box-shadow:0 26px 100px #000b,0 0 42px #a17bff65}
 html[data-theme="dark"] .explore-prompt h2,html[data-theme="dark"] .explore-prompt-kicker{color:#d1b7ff}
 html[data-theme="dark"] .explore-prompt-copy{color:#e0d5f1}
+html[data-theme="dark"] .explore-prompt-option{background:#2b2239;border-color:#58466f}
+html[data-theme="dark"] .explore-prompt-option h3{color:#d1b7ff}
+html[data-theme="dark"] .explore-prompt-option p{color:#e0d5f1}
 html[data-theme="dark"] .explore-prompt-close{background:#302544;color:#e2d0ff;border-color:#514266;box-shadow:0 0 16px #a17bff45}
 html[data-theme="dark"] .explore-prompt-later{color:#cbbbe4}
 @media(max-width:550px){
   .explore-prompt{padding:24px 20px;border-radius:22px}
   .explore-prompt h2{font-size:32px}
+  .explore-prompt-options{grid-template-columns:1fr;gap:8px}
+  .explore-prompt-option{padding:10px 12px}
   .explore-prompt-actions{gap:8px}
 }
 @media(prefers-reduced-motion:reduce){
