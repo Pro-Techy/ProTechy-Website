@@ -1,0 +1,68 @@
+---
+---
+<section class="pm-registration" aria-labelledby="pm-registration-title">
+  <div class="pm-copy">
+    <p class="eyebrow">Next step · Be a Product Manager</p>
+    <h2 id="pm-registration-title">Register before checkout</h2>
+    <p>Share your enrolment details, then continue to your cart and pay securely with Paystack. We’ll email the private WhatsApp group invite after your full payment is confirmed.</p>
+    <p class="pm-note">Use the same email address for this form and your Google sign-in. For an instalment plan, the invite is sent after the remaining balance is paid.</p>
+  </div>
+  <form id="pm-registration-form" class="pm-form">
+    <label for="pm-name">Full name</label>
+    <input id="pm-name" name="name" autocomplete="name" minlength="2" maxlength="120" required />
+    <label for="pm-email">Email address</label>
+    <input id="pm-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+    <label for="pm-phone">Phone number <span>(optional)</span></label>
+    <input id="pm-phone" name="phone" type="tel" autocomplete="tel" maxlength="32" />
+    <label class="pm-consent"><input name="consent" type="checkbox" required /><span>I agree to ProTechy using these details to manage my programme registration and payment.</span></label>
+    <button class="pill" type="submit">Register and continue to checkout</button>
+    <p id="pm-registration-status" role="status" aria-live="polite"></p>
+  </form>
+</section>
+<script>
+  const form=document.querySelector<HTMLFormElement>("#pm-registration-form");
+  const status=document.querySelector<HTMLElement>("#pm-registration-status");
+  form?.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    const button=form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if(!button)return;
+    button.disabled=true;
+    if(status)status.textContent="Saving your registration…";
+    const data=new FormData(form);
+    try{
+      const response=await fetch("/api/event-registrations",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({eventId:"product-manager-intensive-2027",name:String(data.get("name")||""),email:String(data.get("email")||""),phone:String(data.get("phone")||""),consent:data.get("consent")==="on"})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||"Registration could not be saved. Please try again.");
+      let cart:any[]=[];
+      try{const saved=JSON.parse(localStorage.getItem("protechy-course-cart")||"[]");if(Array.isArray(saved))cart=saved}catch{}
+      if(!cart.some(item=>item?.id==="upskills-product-management"&&item?.individual===false)){
+        if(cart.length>=20)throw new Error("Your cart is full. Remove a course, then submit this form again.");
+        cart.push({id:"upskills-product-management",individual:false});
+        localStorage.setItem("protechy-course-cart",JSON.stringify(cart));
+        window.dispatchEvent(new Event("protechy:cart"));
+      }
+      if(status)status.textContent="Registration saved. Taking you to your cart…";
+      window.location.assign("/cart");
+    }catch(error){
+      if(status)status.textContent=error instanceof Error?error.message:"Registration could not be saved. Please try again.";
+      button.disabled=false;
+    }
+  });
+</script>
+<style>
+  .pm-registration{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:clamp(22px,4vw,48px);align-items:start;margin:24px 0 30px;padding:clamp(20px,3vw,32px);border:1px solid #dfd5f2;border-radius:20px;background:linear-gradient(135deg,#faf8ff,#fff);box-shadow:0 14px 38px #38205c0d}
+  .pm-registration h2{margin:6px 0 10px;color:var(--p);font-size:clamp(24px,3vw,34px)}
+  .pm-registration p{line-height:1.6}
+  .pm-registration .eyebrow{margin:0;color:#6b43c1;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .pm-note{padding:12px 14px;border-left:3px solid #7445dd;border-radius:0 10px 10px 0;background:#f2edff;color:#554b68;font-size:13px}
+  .pm-form{display:grid;gap:8px}
+  .pm-form>label:not(.pm-consent){margin-top:4px;color:var(--p);font-size:13px;font-weight:700}
+  .pm-form>label span{font-weight:400;color:#777}
+  .pm-form input:not([type=checkbox]){box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid #d6cde4;border-radius:10px;background:#fff;color:#211b2c;font:inherit}
+  .pm-consent{display:flex;gap:9px;align-items:flex-start;margin:8px 0;color:#514a5d;font-size:13px;line-height:1.45}
+  .pm-consent input{margin-top:3px;accent-color:#642dcc}
+  .pm-form button{width:100%;margin-top:4px}
+  #pm-registration-status{min-height:20px;margin:0;color:#5c2db5;font-size:13px}
+  @media(max-width:680px){.pm-registration{grid-template-columns:1fr;gap:18px;margin:18px 0 22px;padding:18px;border-radius:16px}.pm-registration h2{font-size:25px}.pm-registration p{font-size:14px}}
+</style>
