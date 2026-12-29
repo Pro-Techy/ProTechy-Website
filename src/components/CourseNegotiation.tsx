@@ -19,6 +19,24 @@ export default function CourseNegotiation({items,total,enabled,account,offer,onC
       if(location.hash==="#offer-heading")history.replaceState(null,"",location.pathname+location.search);
     }
   },[]);
+  const selectionKey=JSON.stringify(items);
+  useEffect(()=>{
+    try{
+      const raw=sessionStorage.getItem("protechy-price-offer-draft");
+      if(!raw)return;
+      const draft=JSON.parse(raw);
+      if(JSON.stringify(draft?.items)!==selectionKey)return;
+      setAmount(Math.min(maximum,Math.max(minimum,Number(draft.amount)||minimum)));
+      setReason(typeof draft.reason==="string"?draft.reason.slice(0,800):"");
+      sessionStorage.removeItem("protechy-price-offer-draft");
+    }catch{}
+  },[selectionKey,total,maximum]);
+  function saveDraft(){
+    try{
+      sessionStorage.setItem("protechy-price-offer-draft",JSON.stringify({items,amount:Number(amount),reason}));
+      sessionStorage.setItem("protechy-open-offer","yes");
+    }catch{}
+  }
   useEffect(()=>{
     if(!open)return;
     const previousOverflow=document.body.style.overflow;
@@ -32,8 +50,9 @@ export default function CourseNegotiation({items,total,enabled,account,offer,onC
   const expired=offer?.status==="approved"&&offer.expires_at!==null&&new Date(offer.expires_at).getTime()<=Date.now();
   async function submit(event:React.FormEvent){
     event.preventDefault();if(busy||locked)return;
+    if(!account){saveDraft();setError("Sign in with Google to submit your offer. Your amount and reason are saved for after sign-in.");return}
     setBusy(true);setError("");
-    try{const data=await send("offer",{items,offeredAmount:Number(amount),reason});onChange(data.offer);setAmount("");setReason("")}
+    try{const data=await send("offer",{items,offeredAmount:Number(amount),reason});onChange(data.offer);setAmount(minimum);setReason("")}
     catch(e){setError(e instanceof Error?e.message:"Your offer could not be sent.")}
     finally{setBusy(false)}
   }
@@ -55,14 +74,15 @@ export default function CourseNegotiation({items,total,enabled,account,offer,onC
         {offer&&!expired&&offer.status==="countered"&&<div className="offer-state" role="status"><strong>ProTechy made a counter-offer</strong><span>{money((offer.counter_amount_kobo||0)/100)}{offer.admin_note?" · "+offer.admin_note:""}</span><button className="pill small" type="button" disabled={busy} onClick={acceptCounter}>{busy?"Saving…":"Accept counter-offer"}</button><span>Checkout stays locked until you accept.</span></div>}
         {offer&&!expired&&offer.status==="approved"&&<div className="offer-state offer-approved" role="status"><strong>Offer approved · {money((offer.approved_amount_kobo||0)/100)}</strong><span>Continue to checkout to pay the approved price. Approval expires in 7 days.</span>{offer.admin_note&&<span>ProTechy: {offer.admin_note}</span>}</div>}
         {offer?.status==="rejected"&&<div className="offer-state" role="status"><strong>Offer declined</strong><span>{offer.admin_note||"You may make another offer or continue at the listed price."}</span></div>}
-        {!locked&&(!offer||offer.status==="rejected"||expired)&&<>{!account?<div><p className="muted">Sign in with Google to send an offer and see ProTechy’s response.</p><a className="google-signin" href="/api/career-account?action=login&amp;next=%2Fcheckout" onClick={()=>{try{sessionStorage.setItem("protechy-open-offer","yes")}catch{}}}><span className="google-g" aria-hidden="true">G</span>Sign in to make an offer</a></div>:<form className="offer-form" onSubmit={submit}>
+        {!locked&&(!offer||offer.status==="rejected"||expired)&&<form className="offer-form" onSubmit={submit}>
           <label>Your offer for this cart (NGN)
             <span className="offer-price-stepper"><button type="button" className="offer-step" aria-label="Reduce offer by 1,000 naira" disabled={busy||amount<=minimum} onClick={()=>adjustAmount(-1000)}>−</button><input type="number" min={minimum} max={maximum} step="1" required value={amount} onChange={e=>setAmount(Math.min(maximum,Math.max(minimum,Number(e.target.value)||minimum)))}/><button type="button" className="offer-step" aria-label="Increase offer by 1,000 naira" disabled={busy||amount+1000>maximum} onClick={()=>adjustAmount(1000)}>+</button></span>
             <small>Use + or − to adjust by ₦1,000. Listed cart total: ₦{total.toLocaleString("en-NG")}.</small>
           </label>
           <label>Why are you making this offer?<textarea required maxLength={800} rows={3} value={reason} onChange={e=>setReason(e.target.value)} placeholder="Share a little context for your offer."/></label>
           <button className="outline" type="submit" disabled={busy||items.length===0}>{busy?"Sending offer…":"Send offer for review"}</button>
-        </form>}</>}
+          {!account&&<div className="offer-signin-note"><p className="muted">You can set your offer now. Sign in with Google to submit it and receive ProTechy’s response.</p><a className="google-signin" href="/api/career-account?action=login&amp;next=%2Fcheckout" onClick={saveDraft}><span className="google-g" aria-hidden="true">G</span>Sign in to submit your offer</a></div>}
+        </form>}
         {error&&<p className="career-error" role="alert">{error}</p>}
       </section>
     </div>}
