@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductManagerRegistration from '../components/ProductManagerRegistration.astro';
+---
+<BaseLayout>
+  <div class="container pm-landing">
+    <a href="/events" class="outline small">← All events</a>
+    <div class="pm-hero">
+      <div>
+        <p class="eyebrow">ProTechy · February 2027 cohort</p>
+        <h1>Become a <span class="purple">Product Manager</span></h1>
+        <p>Four-week intensive with Yakubu Ibukunoluwa. Live online via Google Meet.</p>
+        <p><strong>15 February – 15 March 2027</strong></p>
+        <p class="pm-price"><strong>₦25,000</strong> <del>₦30,000</del></p>
+        <a class="pill" href="#pm-registration-title">Register now ↓</a>
+      </div>
+      <img src="/events/product-manager-2027.webp" alt="Be a Product Manager cohort flyer" width="600" height="600" />
+    </div>
+    <ProductManagerRegistration />
+  </div>
+</BaseLayout>
+<style>
+.pm-landing{padding-block:24px 48px}
+.pm-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr);gap:24px;align-items:center;margin:20px 0}
+.pm-hero h1{font-size:clamp(30px,5vw,54px);line-height:1.12;margin:10px 0}
+.pm-hero p{margin:10px 0;line-height:1.55}
+.pm-hero img{width:100%;height:auto;border-radius:18px;display:block}
+.pm-price strong{font-size:30px;color:var(--p)}
+.pm-price del{margin-left:8px}
+@media(max-width:700px){.pm-hero{grid-template-columns:1fr;gap:14px}.pm-hero img{max-width:360px;margin-inline:auto}.pm-hero .pill{width:100%;justify-content:center}}
+</style>
