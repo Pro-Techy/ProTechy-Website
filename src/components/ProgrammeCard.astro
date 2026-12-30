@@ -63,7 +63,7 @@ const divisionNames: Record<string,string> = {finkids:'Finkids', techkids:'Tech 
     </select>
   </label>}
   <div class="course-actions">
-    <button class="pill" data-add={p.id} data-course-title={p.title}>Add to cart</button>
+    {p.id === 'upskills-product-management' ? <a class="pill" href="/product-manager">Register now</a> : <button class="pill" data-add={p.id} data-course-title={p.title}>Add to cart</button>}
     <button class="outline" type="button" data-negotiate={p.id}>Negotiate price</button>
   </div>
 </article>
