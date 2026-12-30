@@ -21,8 +21,8 @@ const events: ProTechyEvent[] = [
     image: "/events/product-manager-2027.webp",
     imageAlt: "Be a Product Manager four-week intensive with Yakubu Ibukunoluwa, 15 February to 15 March 2027. Fee ₦25,000, reduced from ₦30,000.",
     location: "Online · Google Meet",
-    href: "/upskills#upskills-product-management",
-    cta: "View class & enrol",
+    href: "/product-manager",
+    cta: "Register now",
   },
   {
     id: "global-tech-summit-2026",
