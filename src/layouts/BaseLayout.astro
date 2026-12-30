@@ -11,7 +11,7 @@ const dock = [['/','Home',House],['/programmes','Programmes',BookOpen],['/cart',
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const inDivision = divisions.some(d => path === '/' + d.slug);
 const active = (href: string) => path === href || (href === '/programmes' && (inDivision || path === '/programs'));
-const title = links.find(([href]) => path === href)?.[1] || divisions.find(d => path === '/' + d.slug)?.name || path.slice(1).replace(/^./, s => s.toUpperCase());
+const title = path === '/product-manager' ? 'Become a Product Manager' : links.find(([href]) => path === href)?.[1] || divisions.find(d => path === '/' + d.slug)?.name || path.slice(1).replace(/^./, s => s.toUpperCase());
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const descriptions: Record<string,string> = {
   '/': 'Practical technology education for children, students, professionals and organisations. Learn, build and grow with ProTechy.',
@@ -19,6 +19,7 @@ const descriptions: Record<string,string> = {
   '/programmes': 'Explore ProTechy courses, learning divisions and technology services for learners and organisations.',
   '/find': 'Explore tech careers with ProTechy Career DNA and find paths that fit your interests and experience.',
   '/quest': 'Try practical technology missions with ProTechy Career Quest and explore what different roles involve.',
+  '/product-manager': 'Register for the ProTechy four-week Product Manager intensive, 15 February to 15 March 2027. Live online, ₦25,000.',
   '/events': 'Explore ProTechy workshops, classes and community events.',
   '/careers': 'Explore current ProTechy opportunities or apply to teach technology skills.',
   '/contact': 'Contact ProTechy for support, partnerships, programmes and general enquiries.',
@@ -79,7 +80,7 @@ const description = descriptions[path] || 'Explore practical technology educatio
     </div>
   </header>
   <main id="main"><slot /></main>
-  {!['/admin', '/career-admin', '/event-admin', '/course-admin', '/hiring-admin'].includes(path) && <dialog class="explore-prompt" data-explore-prompt aria-labelledby="explore-prompt-title">
+  {!['/admin', '/career-admin', '/event-admin', '/course-admin', '/hiring-admin', '/product-manager'].includes(path) && <dialog class="explore-prompt" data-explore-prompt aria-labelledby="explore-prompt-title">
     <button class="explore-prompt-close" type="button" data-explore-prompt-dismiss aria-label="Close welcome prompt">×</button>
     <p class="explore-prompt-kicker">A good first step</p>
     <h2 id="explore-prompt-title">Find your place in tech.</h2>
