@@ -3,7 +3,7 @@
 <section class="pm-registration" aria-labelledby="pm-registration-title">
   <div class="pm-copy">
     <p class="eyebrow">Next step · Be a Product Manager</p>
-    <h2 id="pm-registration-title">Register before checkout</h2>
+    <h2 id="pm-registration-title">Register for the class</h2>
     <p>Share your enrolment details, then continue to your cart and pay securely with Paystack. We’ll email the private WhatsApp group invite after your full payment is confirmed.</p>
     <p class="pm-note">Use the same email address for this form and your Google sign-in. For an instalment plan, the invite is sent after the remaining balance is paid.</p>
   </div>
@@ -56,13 +56,19 @@
   .pm-registration p{line-height:1.6}
   .pm-registration .eyebrow{margin:0;color:#6b43c1;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
   .pm-note{padding:12px 14px;border-left:3px solid #7445dd;border-radius:0 10px 10px 0;background:#f2edff;color:#554b68;font-size:13px}
-  .pm-form{display:grid;gap:8px}
+  .pm-form{display:grid;gap:8px;min-width:0}
+  .pm-registration{min-width:0;scroll-margin-top:100px}
+  #pm-registration-title{scroll-margin-top:100px}
+  :global(html[data-theme="dark"]) .pm-registration{background:#211536;border-color:#6641a4;color:#eee6ff}
+  :global(html[data-theme="dark"]) .pm-registration h2,:global(html[data-theme="dark"]) .pm-form>label,:global(html[data-theme="dark"]) .pm-form>label span,:global(html[data-theme="dark"]) #pm-registration-status,:global(html[data-theme="dark"]) .pm-registration .eyebrow{color:#e0ceff}
+  :global(html[data-theme="dark"]) .pm-note{background:#382450;color:#eee6ff}
+  :global(html[data-theme="dark"]) .pm-form input:not([type=checkbox]){background:#160f24;color:#fff;border-color:#7958aa}
   .pm-form>label:not(.pm-consent){margin-top:4px;color:var(--p);font-size:13px;font-weight:700}
   .pm-form>label span{font-weight:400;color:#777}
-  .pm-form input:not([type=checkbox]){box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid #d6cde4;border-radius:10px;background:#fff;color:#211b2c;font:inherit}
+  .pm-form input:not([type=checkbox]){box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;border:1px solid #d6cde4;border-radius:10px;background:#fff;color:#211b2c;font:inherit;font-size:16px}
   .pm-consent{display:flex;gap:9px;align-items:flex-start;margin:8px 0;color:#514a5d;font-size:13px;line-height:1.45}
   .pm-consent input{margin-top:3px;accent-color:#642dcc}
   .pm-form button{width:100%;margin-top:4px}
   #pm-registration-status{min-height:20px;margin:0;color:#5c2db5;font-size:13px}
-  @media(max-width:680px){.pm-registration{grid-template-columns:1fr;gap:18px;margin:18px 0 22px;padding:18px;border-radius:16px}.pm-registration h2{font-size:25px}.pm-registration p{font-size:14px}}
+  @media(max-width:680px){.pm-registration{grid-template-columns:minmax(0,1fr);gap:18px;margin:18px 0 22px;padding:18px;border-radius:16px}.pm-registration h2{font-size:25px}.pm-registration p{font-size:14px}}
 </style>
